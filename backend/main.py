@@ -1355,13 +1355,13 @@ async def require_own_merchant(db: AsyncSession, current_user: User) -> Merchant
     return merchant
 
 
-@app.get("/merchants/me/food-planning")
-async def get_food_planning(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Return merchant records, a weekday baseline and a validated model candidate."""
+async def compute_food_planning(db: AsyncSession, merchant: Merchant) -> dict:
+    """Shared by the merchant's own planning page and the admin campus-wide
+    overview below -- one source of truth for the forecast, so the two views
+    can never quietly disagree."""
     from customer_analytics import MYT, PAID
     from demand_planning import forecast_portions, trained_forecast, walk_forward_validation
 
-    merchant = await require_own_merchant(db, current_user)
     now_utc = datetime.now(timezone.utc)
     today = now_utc.astimezone(MYT).date()
     first = today - timedelta(days=180)
@@ -1533,6 +1533,72 @@ async def get_food_planning(db: AsyncSession = Depends(get_db), current_user: Us
                          "unsold_portions": sum(log.unsold_portions for log, _ in log_rows),
                          "discarded_portions": sum(log.discarded_portions for log, _ in log_rows),
                          "sold_out_dish_days": sum(bool(log.sold_out) for log, _ in log_rows)}}
+
+
+@app.get("/merchants/me/food-planning")
+async def get_food_planning(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Return merchant records, a weekday baseline and a validated model candidate."""
+    merchant = await require_own_merchant(db, current_user)
+    return await compute_food_planning(db, merchant)
+
+
+@app.get("/admin/food-planning/overview")
+async def get_campus_food_planning_overview(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Campus-wide read on the same per-merchant forecasts above -- the
+    'smarter food-demand forecasting' ML priority, at the level an admin
+    actually plans at (the whole campus on a given day), not one stall.
+
+    This sums and ranks the same compute_food_planning() every merchant
+    already sees on their own planning page -- no separate campus-level
+    model, so the two views can never quietly disagree.
+    """
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin privileges required.")
+
+    merchants = (await db.execute(select(Merchant).where(Merchant.is_deleted.is_(False),
+                                                         Merchant.is_active == True))).scalars().all()
+
+    demand_by_day: dict[str, dict] = {}
+    trend_rows: list[dict] = []
+    campus_measured = {"logged_days": 0, "prepared_portions": 0, "unsold_portions": 0,
+                       "discarded_portions": 0, "sold_out_dish_days": 0}
+    merchants_included = 0
+    for merchant in merchants:
+        try:
+            planning = await compute_food_planning(db, merchant)
+        except Exception:
+            # One merchant's planning data shouldn't take down the whole
+            # campus view -- skip it and keep the rest of the overview useful.
+            continue
+        merchants_included += 1
+        for key in campus_measured:
+            campus_measured[key] += planning["measured"][key]
+        for row in planning["forecasts"]:
+            if row["expected"] is None:
+                continue
+            bucket = demand_by_day.setdefault(row["date"], {"date": row["date"], "expected_portions": 0.0,
+                                                             "low": 0, "high": 0, "dish_count": 0})
+            bucket["expected_portions"] += row["expected"]
+            bucket["low"] += row["low"]
+            bucket["high"] += row["high"]
+            bucket["dish_count"] += 1
+            if row["trend"] in ("rising", "falling"):
+                trend_rows.append({"merchant_name": merchant.name, "menu_item_name": row["menu_item_name"],
+                                   "date": row["date"], "trend": row["trend"], "expected": row["expected"],
+                                   "story": row["story"]})
+
+    demand_by_day_list = sorted(demand_by_day.values(), key=lambda row: row["date"])
+    for row in demand_by_day_list:
+        row["expected_portions"] = round(row["expected_portions"], 1)
+    trend_rows.sort(key=lambda row: row["expected"], reverse=True)
+
+    return {"updated_at": datetime.now(timezone.utc).isoformat(), "timezone": "Asia/Kuala_Lumpur",
+            "method": "Sums the same per-merchant weekday-baseline / trend-model forecasts merchants see on their own planning page -- no separate campus-level model.",
+            "merchants_included": merchants_included,
+            "demand_by_day": demand_by_day_list,
+            "trending_up": [row for row in trend_rows if row["trend"] == "rising"][:10],
+            "trending_down": [row for row in trend_rows if row["trend"] == "falling"][:10],
+            "measured": campus_measured}
 
 
 @app.put("/merchants/me/food-planning/{menu_item_id}")
