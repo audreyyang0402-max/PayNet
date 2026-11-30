@@ -11,6 +11,9 @@ type Forecast = {
   excluded_censored_days: number;
   validation: { evaluated_days: number; mae: number | null; last_day_mae: number | null };
   prediction_method: "weekday_baseline" | "trained_model";
+  trend: "rising" | "falling" | "steady" | "not_enough_data";
+  recent_series: { date: string; portions: number }[];
+  story: string;
   model_evaluation: { sample_days: number; selected: boolean; reason: string;
     holdout_days: number; holdout_baseline_mae: number | null; holdout_model_mae: number | null };
 };
@@ -147,13 +150,36 @@ export default function FoodPlanning() {
         <h3 className="font-bold text-slate-900">Upcoming pickup day estimates</h3>
         <p className="mt-1 text-xs text-slate-500">{data.method} Based on {data.history_offered_days} past offered days. Confirmed portions form the minimum.</p>
         {data.upcoming_slot_days.length === 0 ? <p className="mt-4 text-sm text-slate-500">Create future pickup slots to see planning estimates.</p> :
-          <div className="mt-4 max-h-96 space-y-2 overflow-auto">{data.forecasts.map(row => <div key={`${row.date}-${row.menu_item_id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 p-3 text-sm">
-            <div><strong className="text-slate-900">{row.menu_item_name}</strong><span className="ml-2 text-slate-500">{row.date}</span><p className="text-xs text-slate-500">{row.prediction_method === "trained_model" ? "Trained weekday/trend model" : "Weekday baseline"} · {row.already_booked} confirmed · {row.sample_days} comparable days{row.excluded_censored_days > 0 ? ` · ${row.excluded_censored_days} sold-out days excluded` : ""}{!row.availability_verified ? " · past dish availability unverified" : ""}</p>
-              {row.model_evaluation.sample_days < 42 ? <p className="text-xs text-slate-500">Model needs 42 verified, uncapped dish days; {row.model_evaluation.sample_days} available.</p> :
-                <p className="text-xs text-slate-500">Later holdout: model error {row.model_evaluation.holdout_model_mae} vs baseline {row.model_evaluation.holdout_baseline_mae} portions across {row.model_evaluation.holdout_days} days.{!row.model_evaluation.selected ? " Baseline kept because it validated as well or better." : ""}</p>}
-              {row.prediction_method === "weekday_baseline" && row.validation.evaluated_days > 0 && <p className="text-xs text-slate-500">Baseline walk-forward error: {row.validation.mae} portions across {row.validation.evaluated_days} test days.</p>}</div>
-            <span className="font-semibold text-orange-800">{row.expected === null ? "Not enough history" : `${row.low}–${row.high} portions${row.confidence === "limited" ? " · limited data" : ""}`}</span>
-          </div>)}</div>}
+          <div className="mt-4 max-h-[32rem] space-y-3 overflow-auto">{data.forecasts.map(row => {
+            const peak = Math.max(1, ...row.recent_series.map(point => point.portions));
+            const trendBadge = ({ rising: ["📈 Rising", "bg-emerald-50 text-emerald-700"], falling: ["📉 Falling", "bg-red-50 text-red-700"],
+              steady: ["➡️ Steady", "bg-slate-100 text-slate-600"], not_enough_data: null } as const)[row.trend];
+            return <div key={`${row.date}-${row.menu_item_id}`} className="rounded-xl border border-slate-100 p-3 text-sm">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0"><strong className="text-slate-900">{row.menu_item_name}</strong><span className="ml-2 text-slate-500">{row.date}</span></div>
+                <div className="flex items-center gap-2">
+                  {trendBadge && <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${trendBadge[1]}`}>{trendBadge[0]}</span>}
+                  <span className="font-semibold text-orange-800">{row.expected === null ? "Not enough history" : `${row.low}–${row.high} portions`}</span>
+                </div>
+              </div>
+              {/* Plain-language read of the same numbers the badge and range above come
+                  from -- the point of this line is giving a merchant one sentence they
+                  can act on without parsing MAE figures or sample-day counts. */}
+              <p className="mt-2 text-slate-700">{row.story}</p>
+              {row.recent_series.length > 1 && <div className="mt-2 flex items-end gap-0.5" aria-hidden="true">
+                {row.recent_series.map((point, index) => <span key={point.date} title={`${point.date}: ${point.portions}`}
+                  className={`w-2.5 rounded-t ${index === row.recent_series.length - 1 ? "bg-orange-500" : "bg-orange-200"}`}
+                  style={{ height: `${Math.max(3, (point.portions / peak) * 24)}px` }} />)}
+                <span className="ml-1 text-[10px] text-slate-400">last {row.recent_series.length} comparable days</span>
+              </div>}
+              <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-orange-700">Show the numbers behind this</summary>
+                <p className="mt-1 text-xs text-slate-500">{row.prediction_method === "trained_model" ? "Trained weekday/trend model" : "Weekday baseline"} · {row.already_booked} confirmed · {row.sample_days} comparable days{row.excluded_censored_days > 0 ? ` · ${row.excluded_censored_days} sold-out days excluded` : ""}{!row.availability_verified ? " · past dish availability unverified" : ""}</p>
+                {row.model_evaluation.sample_days < 42 ? <p className="text-xs text-slate-500">Model needs 42 verified, uncapped dish days; {row.model_evaluation.sample_days} available.</p> :
+                  <p className="text-xs text-slate-500">Later holdout: model error {row.model_evaluation.holdout_model_mae} vs baseline {row.model_evaluation.holdout_baseline_mae} portions across {row.model_evaluation.holdout_days} days.{!row.model_evaluation.selected ? " Baseline kept because it validated as well or better." : ""}</p>}
+                {row.prediction_method === "weekday_baseline" && row.validation.evaluated_days > 0 && <p className="text-xs text-slate-500">Baseline walk-forward error: {row.validation.mae} portions across {row.validation.evaluated_days} test days.</p>}
+              </details>
+            </div>;
+          })}</div>}
         <p className="mt-3 text-xs text-slate-500">These are decision aids, not automatic stock limits. A limited or missing history needs merchant judgment.</p>
       </div>
       {data.logs.length > 0 && <details className="rounded-2xl border border-slate-200 bg-white p-5"><summary className="cursor-pointer font-semibold text-slate-900">Recent food records</summary><div className="mt-3 space-y-2">{data.logs.map(row => <button key={`${row.service_date}-${row.menu_item_id}`} type="button" onClick={() => selectExisting(row.menu_item_id, row.service_date)} className="block w-full rounded-lg border p-2 text-left text-sm hover:bg-orange-50">{row.service_date} · {row.menu_item_name} · {row.was_offered === false ? "not offered" : `${row.prepared_portions} prepared · ${row.unsold_portions} unsold · ${row.discarded_portions} discarded`}{row.sold_out ? " · sold out" : ""}</button>)}</div></details>}

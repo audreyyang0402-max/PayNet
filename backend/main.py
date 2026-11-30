@@ -1417,6 +1417,46 @@ async def get_food_planning(db: AsyncSession = Depends(get_db), current_user: Us
         cap = historical_limits.get((item_id, day))
         return not sold_out and (cap is None or sold.get((day, item_id), 0) < cap)
 
+    def trend_label(observed: list[int]) -> str:
+        """A plain 'rising/falling/steady' read on the most recent matching days
+        vs the ones before them -- just two averages compared, not a model
+        output, so a merchant can double-check it against the raw numbers."""
+        if len(observed) < 4:
+            return "not_enough_data"
+        split = len(observed) // 2
+        earlier, later = observed[:split], observed[split:]
+        earlier_avg, later_avg = sum(earlier) / len(earlier), sum(later) / len(later)
+        if earlier_avg == 0:
+            return "rising" if later_avg > 0 else "steady"
+        change = (later_avg - earlier_avg) / earlier_avg
+        return "rising" if change > 0.15 else "falling" if change < -0.15 else "steady"
+
+    def describe_forecast(item_name: str, service_date: date, estimate: dict, trend: str,
+                          method: str, model: dict, availability_verified: bool,
+                          excluded_censored_days: int) -> str:
+        """One or two plain-language sentences per dish/day -- the FYP's
+        'storytelling' requirement -- built only from numbers already computed
+        above (never a separate narrative model, nothing new to validate)."""
+        weekday = service_date.strftime("%A")
+        if estimate["expected"] is None:
+            return f"Not enough verified history yet to estimate {item_name} for {weekday} ({service_date.isoformat()}) -- log a few more daily records first."
+        parts = [f"Expect around {estimate['expected']:.0f} orders of {item_name} this {weekday} (plan for {estimate['low']}-{estimate['high']})."]
+        if trend == "rising":
+            parts.append("Demand for this dish has been trending up over recent weeks.")
+        elif trend == "falling":
+            parts.append("Demand for this dish has been trending down over recent weeks.")
+        if method == "trained_model":
+            parts.append(f"A weekday/trend model is used here -- it validated more accurately than a plain weekday average ({model['holdout_model_mae']} vs {model['holdout_baseline_mae']} portions of error on held-out days).")
+        elif model["sample_days"] >= 42:
+            parts.append("A trend model was tried but a plain weekday average was just as accurate, so that's what's used.")
+        if excluded_censored_days:
+            parts.append(f"{excluded_censored_days} sold-out day(s) were left out so they don't understate demand.")
+        if not availability_verified:
+            parts.append("Past availability for this dish isn't fully confirmed yet, so treat this as provisional.")
+        elif estimate["confidence"] == "limited":
+            parts.append("Still a small sample, so treat this as a rough guide.")
+        return " ".join(parts)
+
     model_history = {}
     for item in items:
         created_date = item.created_at.astimezone(MYT).date() if item.created_at else first
@@ -1444,11 +1484,22 @@ async def get_food_planning(db: AsyncSession = Depends(get_db), current_user: Us
             if model["selected"]:
                 estimate.update({"expected": model["expected"], "low": model["low"],
                                  "high": model["high"], "confidence": "trained_model"})
+            method = "trained_model" if model["selected"] else "weekday_baseline"
+            trend = trend_label(observed)
+            censored_count = len(candidate_days) - len(training_days)
             forecasts.append({"date": service_date.isoformat(), "menu_item_id": str(item.id),
                               "menu_item_name": item.name, "availability_verified": availability_verified,
-                              "excluded_censored_days": len(candidate_days) - len(training_days),
+                              "excluded_censored_days": censored_count,
                               "validation": walk_forward_validation(observed),
-                              "prediction_method": "trained_model" if model["selected"] else "weekday_baseline",
+                              "prediction_method": method,
+                              "trend": trend,
+                              # Last few comparable days, plainly paired with their dates, so
+                              # the trend claim above can be charted and sanity-checked at a
+                              # glance instead of taken on faith.
+                              "recent_series": [{"date": day.isoformat(), "portions": count}
+                                                for day, count in zip(training_days, observed)][-8:],
+                              "story": describe_forecast(item.name, service_date, estimate, trend, method,
+                                                         model, availability_verified, censored_count),
                               "model_evaluation": model, **estimate})
 
     log_start = today - timedelta(days=30)
