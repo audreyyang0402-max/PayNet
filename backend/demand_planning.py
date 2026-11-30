@@ -4,7 +4,7 @@ The caller supplies offered, verified days; closed days are never zero-filled.
 """
 
 from datetime import date
-from math import ceil, cos, pi, sin, sqrt
+from math import ceil, sqrt
 from statistics import mean, stdev
 
 
@@ -41,14 +41,28 @@ def walk_forward_validation(observed: list[int]) -> dict:
             "last_day_mae": round(mean(last_day_errors), 2)}
 
 
-def _features(day: date, origin: date) -> tuple[float, float, float, float]:
-    angle = 2 * pi * day.weekday() / 7
-    return (1.0, sin(angle), cos(angle), (day - origin).days / 30)
+def _features(day: date, origin: date) -> tuple[float, ...]:
+    """Intercept, six day-of-week dummies (Monday is the implicit reference
+    day, so each dummy is just "how different is this weekday from Monday"),
+    and a linear trend term.
+
+    A single sin/cos harmonic was tried here before, but real food demand
+    rarely moves like a smooth wave -- it's usually a step between weekday
+    and weekend. A sinusoid structurally can't fit a step, so it lost to the
+    plain weekday average on exactly that shape even when the weekday pattern
+    was real and strong. Day-of-week dummies can represent any weekday
+    pattern (including a step), so the trained model now has at least as
+    much expressive power as the baseline it's being compared against, plus
+    a trend term and ridge shrinkage the plain baseline doesn't get.
+    """
+    weekday = day.weekday()  # Monday = 0 .. Sunday = 6
+    dummies = tuple(1.0 if weekday == target else 0.0 for target in range(1, 7))
+    return (1.0,) + dummies + (((day - origin).days) / 30,)
 
 
 def _fit_ridge(rows: list[tuple[date, int]], origin: date) -> list[float]:
     """Fit a small, regularized weekday/trend regression without extra packages."""
-    size = 4
+    size = len(_features(rows[0][0], origin))
     matrix = [[0.0] * (size + 1) for _ in range(size)]
     for day, count in rows:
         values = _features(day, origin)
@@ -57,7 +71,7 @@ def _fit_ridge(rows: list[tuple[date, int]], origin: date) -> list[float]:
             for j in range(size):
                 matrix[i][j] += values[i] * values[j]
     for i in range(1, size):
-        matrix[i][i] += 2.0  # shrink seasonal/trend terms; leave intercept free
+        matrix[i][i] += 2.0  # shrink weekday-dummy/trend terms toward 0 (= "same as Monday" / "no trend"); leave the intercept free
     for i in range(size):
         pivot = max(range(i, size), key=lambda row: abs(matrix[row][i]))
         matrix[i], matrix[pivot] = matrix[pivot], matrix[i]
@@ -129,8 +143,13 @@ def trained_forecast(observations: list[tuple[date, int]], target: date,
                    "holdout_model_mae": round(holdout_model, 2)})
     if selected:
         predicted = _predict(_fit_ridge(ordered, origin), target, origin)
-        # A practical planning band around the prediction, not a probability interval.
-        spread = max(1.0, model_error)
+        # The planning band uses the holdout error, not the validation error:
+        # validation_model_mae was itself the basis for picking this model, so
+        # it understates how wrong the model can be on data it hasn't seen.
+        # holdout_model_mae was never looked at before this point, so it's the
+        # honest out-of-sample read -- a practical planning band, not a
+        # calibrated probability interval.
+        spread = max(1.0, holdout_model)
         result.update({"expected": max(already_booked, round(predicted, 1)),
                        "low": max(already_booked, int(max(0.0, predicted - spread))),
                        "high": max(already_booked, ceil(predicted + spread))})
