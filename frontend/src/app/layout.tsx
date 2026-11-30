@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import CartSummary from "@/components/CartSummary";
+import AssistantWidget from "@/components/AssistantWidget";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -29,6 +30,7 @@ export default function RootLayout({
         <CartProvider>
           {children}
           <CartSummary />
+          <AssistantWidget />
         </CartProvider>
       </body>
     </html>

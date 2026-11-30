@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { BACKEND_URL } from "@/lib/backend-url";
+
+type Action = { type: "link"; href: string; label: string } | null;
+type Message = { from: "me" | "bot"; text: string; action?: Action };
+
+const STARTERS = ["What's popular?", "What's cheap?", "Any deals right now?", "How does pickup work?"];
+
+// A small, rule-based (keyword-matched) assistant on the backend -- not an
+// LLM call, so it only ever answers from real data already computed
+// elsewhere (recommendations, food planning, analytics) and never takes an
+// action on your behalf. Available everywhere (customer, merchant, admin);
+// the backend decides what it can answer based on who's signed in.
+export default function AssistantWidget() {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, open]);
+
+  async function send(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed || sending) return;
+    setMessages((current) => [...current, { from: "me", text: trimmed }]);
+    setInput("");
+    setSending(true);
+    setError("");
+    try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      const response = await fetch(`${BACKEND_URL}/assistant/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ message: trimmed }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(typeof body?.detail === "string" ? body.detail : "Could not reach the assistant.");
+      }
+      const result: { reply: string; action: Action } = await response.json();
+      setMessages((current) => [...current, { from: "bot", text: result.reply, action: result.action }]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not reach the assistant.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  // The page's floating cart bar and drawer also sit at the bottom of the
+  // screen (on mobile especially) -- a fixed, generous offset keeps this
+  // clear of them everywhere without coupling to any one page's cart state.
+  return <div className="fixed bottom-20 right-4 z-40 sm:bottom-6 sm:right-6">
+    {open && <div className="mb-3 flex h-[28rem] w-[20rem] flex-col overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-2xl sm:w-[22rem]">
+      <div className="flex items-center justify-between bg-gradient-to-r from-orange-600 to-amber-500 px-4 py-3 text-white">
+        <div><p className="text-sm font-bold">Campus Express Lane Assistant</p><p className="text-[11px] text-orange-50">Answers from live data, not a chatbot guess.</p></div>
+        <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold">×</button>
+      </div>
+      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-3">
+        {messages.length === 0 && <div className="space-y-2">
+          <p className="text-xs text-slate-500">Try asking:</p>
+          {STARTERS.map((starter) => <button key={starter} type="button" onClick={() => void send(starter)}
+            className="block w-full rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-left text-xs font-semibold text-orange-800 hover:bg-orange-100">{starter}</button>)}
+        </div>}
+        {messages.map((message, index) => <div key={index} className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${message.from === "me" ? "ml-auto bg-orange-600 text-white" : "bg-slate-100 text-slate-800"}`}>
+          <p className="whitespace-pre-wrap">{message.text}</p>
+          {message.action?.type === "link" && <Link href={message.action.href} className="mt-2 inline-block rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-orange-700 shadow-sm">{message.action.label} →</Link>}
+        </div>)}
+        {sending && <p className="text-xs text-slate-400">Thinking…</p>}
+        {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); void send(input); }} className="flex items-center gap-2 border-t border-slate-100 p-2.5">
+        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask something…" maxLength={300}
+          className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-orange-500" />
+        <button type="submit" disabled={sending || !input.trim()} className="shrink-0 rounded-xl bg-orange-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Send</button>
+      </form>
+    </div>}
+    <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Open assistant"
+      className="flex h-14 w-14 items-center justify-center rounded-full bg-orange-600 text-2xl text-white shadow-xl transition hover:bg-orange-700">
+      {open ? "×" : "💬"}
+    </button>
+  </div>;
+}

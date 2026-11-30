@@ -1,0 +1,260 @@
+"""A small, rule-based (keyword-matched) assistant -- deliberately not an
+LLM call, per the same transparent-over-fancy spirit as the rest of this
+codebase's ML. It only ever answers from data already computed elsewhere
+(compute_food_planning, build_order_analytics, build_campus_overview, plain
+counts) and never mutates anything: a request that would change real data
+(schedule a promotion, place an order) comes back as a link to the existing
+guarded form, not something the bot quietly does on your behalf.
+"""
+from __future__ import annotations
+
+import re
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from models import MenuItem, Merchant, Order, OrderItem, Promotion, User
+
+# Same heuristic as the frontend's beverage detection (menu-customizations.ts)
+# -- a category tag if the merchant set one, else a name/description match.
+BEVERAGE_PATTERN = re.compile(
+    r"\b(coffee|latte|cappuccino|tea|teh|kopi|cocoa|chocolate milk|milo|juice|"
+    r"smoothie|drink|beverage|soda|milkshake|milk tea)\b",
+    re.IGNORECASE,
+)
+CATEGORY_PATTERN = re.compile(r"Category:\s*([^|\]]+)", re.IGNORECASE)
+
+
+def _is_beverage(item: MenuItem) -> bool:
+    category_match = CATEGORY_PATTERN.search(item.description or "")
+    if category_match and "beverage" in category_match.group(1).lower():
+        return True
+    return bool(BEVERAGE_PATTERN.search(f"{item.name} {item.description or ''}"))
+
+
+FAQ = {
+    "pickup": "Orders are picked up at the time slot you chose at checkout -- show up around then. The stall marks your order ready; there's no separate queue number.",
+    "payment": "Checkout goes through DuitNow. You confirm the amount and pay from your bank app or e-wallet; the order shows as confirmed once that's verified.",
+    "refund": "If a merchant has to reject a paid order, a refund request opens on your account automatically -- it's reviewed and audited manually, never silently auto-approved.",
+}
+
+MENUS = {
+    "customer": "Ask me things like \"what's popular\", \"what's cheap\", \"any deals right now\", \"where's my order\", or \"how does pickup/payment/refund work\".",
+    "merchant": "Ask me things like \"how are my sales today\", \"what should I prepare\", \"any sold out items\", or \"how do I create a promotion\".",
+    "admin": "Ask me things like \"campus demand\" or \"platform sales today\".",
+    "guest": "Sign in to ask about your own orders -- I can still tell you what's popular, what's cheap, or how pickup/payment/refunds work.",
+}
+
+
+def _greeting(role: str) -> dict:
+    return {"reply": f"Hi! {MENUS.get(role, MENUS['guest'])}", "action": None}
+
+
+def _faq(key: str) -> dict:
+    return {"reply": FAQ[key], "action": None}
+
+
+async def _customer_popular(db: AsyncSession) -> dict:
+    quantity = func.sum(OrderItem.quantity)
+    rows = (await db.execute(
+        select(MenuItem.name, Merchant.name, quantity.label("q"))
+        .join(OrderItem, OrderItem.menu_item_id == MenuItem.id)
+        .join(Order, Order.id == OrderItem.order_id)
+        .join(Merchant, Merchant.id == MenuItem.merchant_id)
+        .where(Order.status == "completed",
+               Order.created_at >= datetime.now(timezone.utc) - timedelta(days=30),
+               MenuItem.is_available == True, Merchant.is_active == True)
+        .group_by(MenuItem.id, MenuItem.name, Merchant.name)
+        .order_by(quantity.desc()).limit(5)
+    )).all()
+    if not rows:
+        return {"reply": "Not enough recent orders yet to say what's popular.", "action": None}
+    listed = "; ".join(f"{name} ({merchant})" for name, merchant, _ in rows)
+    return {"reply": f"Most ordered in the last 30 days: {listed}.",
+            "action": {"type": "link", "href": "/", "label": "Browse Campus Favourites"}}
+
+
+async def _customer_value(db: AsyncSession) -> dict:
+    items = (await db.execute(
+        select(MenuItem).join(Merchant, Merchant.id == MenuItem.merchant_id)
+        .where(MenuItem.is_available == True, MenuItem.price < 10, Merchant.is_active == True)
+    )).scalars().all()
+    food_items = sorted((item for item in items if not _is_beverage(item)), key=lambda item: item.price)
+    if not food_items:
+        return {"reply": "Nothing under RM10 right now (drinks don't count towards this).", "action": None}
+    listed = "; ".join(f"{item.name} (RM{float(item.price):.2f})" for item in food_items[:5])
+    return {"reply": f"Under RM10 right now, drinks excluded: {listed}.",
+            "action": {"type": "link", "href": "/", "label": "Browse Under RM10"}}
+
+
+async def _customer_deals(db: AsyncSession) -> dict:
+    now = datetime.now(timezone.utc)
+    rows = (await db.execute(
+        select(Promotion.name, MenuItem.name, Merchant.name)
+        .join(MenuItem, MenuItem.id == Promotion.menu_item_id)
+        .join(Merchant, Merchant.id == Promotion.merchant_id)
+        .where(Promotion.starts_at <= now, Promotion.ends_at > now, Promotion.stopped_at.is_(None))
+    )).all()
+    if not rows:
+        return {"reply": "No active promotions right now -- check back later.", "action": None}
+    listed = "; ".join(f"{promo} on {item} ({merchant})" for promo, item, merchant in rows[:5])
+    return {"reply": f"Active deals: {listed}.", "action": {"type": "link", "href": "/", "label": "Browse Deals & Discounts"}}
+
+
+async def _customer_order_status(db: AsyncSession, user: Optional[User]) -> dict:
+    if not user or user.role != "customer":
+        return {"reply": "Sign in as a customer first so I can look up your order.",
+                "action": {"type": "link", "href": "/login", "label": "Sign in"}}
+    row = (await db.execute(
+        select(Order, Merchant.name).join(Merchant, Merchant.id == Order.merchant_id)
+        .where(Order.customer_id == user.id).order_by(Order.created_at.desc()).limit(1)
+    )).first()
+    if not row:
+        return {"reply": "You don't have any orders yet.", "action": None}
+    order, merchant_name = row
+    return {"reply": f"Your most recent order from {merchant_name} is currently '{order.status.replace('_', ' ')}'.",
+            "action": {"type": "link", "href": "/orders", "label": "View my orders"}}
+
+
+async def _merchant_profile(db: AsyncSession, user: User) -> Optional[Merchant]:
+    result = await db.execute(select(Merchant).where(Merchant.user_id == user.id, Merchant.is_deleted.is_(False)))
+    return result.scalars().first()
+
+
+async def _merchant_sales(db: AsyncSession, merchant: Merchant) -> dict:
+    from main import build_order_analytics
+    summary = (await build_order_analytics(db, 1, merchant_id=merchant.id))["summary"]
+    return {"reply": f"Today so far: RM{summary['total_revenue']:.2f} confirmed sales across "
+                     f"{summary['confirmed_orders']} confirmed orders ({summary['active_orders']} active now).",
+            "action": {"type": "link", "href": "/vendor/analytics", "label": "Open Store Analytics"}}
+
+
+async def _merchant_prepare(db: AsyncSession, merchant: Merchant) -> dict:
+    from main import compute_food_planning
+    planning = await compute_food_planning(db, merchant)
+    upcoming = sorted((row for row in planning["forecasts"] if row["expected"] is not None),
+                      key=lambda row: (row["date"], -row["expected"]))
+    if not upcoming:
+        return {"reply": "Not enough history yet to forecast your upcoming pickup days -- log a few daily food records first.",
+                "action": {"type": "link", "href": "/vendor/dashboard", "label": "Open Food Planning"}}
+    next_date = upcoming[0]["date"]
+    top_for_day = [row for row in upcoming if row["date"] == next_date][:3]
+    listed = " ".join(row["story"] for row in top_for_day)
+    return {"reply": listed, "action": {"type": "link", "href": "/vendor/dashboard", "label": "Open Food Planning"}}
+
+
+async def _merchant_sold_out(db: AsyncSession, merchant: Merchant) -> dict:
+    rows = (await db.execute(select(MenuItem.name).where(
+        MenuItem.merchant_id == merchant.id, MenuItem.is_available == False))).scalars().all()
+    if not rows:
+        return {"reply": "Nothing marked sold out right now.", "action": None}
+    return {"reply": f"Currently marked sold out: {', '.join(rows)}.",
+            "action": {"type": "link", "href": "/vendor/menu", "label": "Open Menu"}}
+
+
+def _merchant_promotion_help() -> dict:
+    return {"reply": "Create one under Menu -> Deals & Discounts: pick a dish, a % or RM discount, and a "
+                     "start/end time. I won't schedule one for you from chat -- it changes real prices for "
+                     "real customers, so it needs your own confirmation on that form.",
+            "action": {"type": "link", "href": "/vendor/menu", "label": "Open Deals & Discounts"}}
+
+
+async def _admin_campus_demand(db: AsyncSession) -> dict:
+    from main import build_campus_overview
+    overview = await build_campus_overview(db)
+    if not overview["demand_by_day"]:
+        return {"reply": "Not enough history yet for a campus-wide forecast.",
+                "action": {"type": "link", "href": "/admin/analytics", "label": "Open Platform Analytics"}}
+    top_day = overview["demand_by_day"][0]
+    trend_bits = []
+    if overview["trending_up"]:
+        row = overview["trending_up"][0]
+        trend_bits.append(f"rising: {row['menu_item_name']} ({row['merchant_name']})")
+    if overview["trending_down"]:
+        row = overview["trending_down"][0]
+        trend_bits.append(f"falling: {row['menu_item_name']} ({row['merchant_name']})")
+    trend_text = f" Notable trend -- {'; '.join(trend_bits)}." if trend_bits else ""
+    return {"reply": f"Across {overview['merchants_included']} active stalls, expect about "
+                     f"{round(top_day['expected_portions'])} orders on {top_day['date']}.{trend_text}",
+            "action": {"type": "link", "href": "/admin/analytics", "label": "Open Platform Analytics"}}
+
+
+async def _admin_platform_sales(db: AsyncSession) -> dict:
+    from main import build_order_analytics
+    summary = (await build_order_analytics(db, 1))["summary"]
+    return {"reply": f"Platform today so far: RM{summary['total_revenue']:.2f} confirmed sales, "
+                     f"{summary['total_orders']} orders, {summary['customers']} customers.",
+            "action": {"type": "link", "href": "/admin/analytics", "label": "Open Platform Analytics"}}
+
+
+# Checked in order, first match wins -- a more specific rule (e.g. "track my
+# order") is listed before a broader one, the same keyword-matching style
+# already used for category/beverage detection elsewhere in this codebase.
+RULES: list[tuple[str, re.Pattern, str]] = [
+    ("customer", re.compile(r"\b(hi|hello|hey|help|what can you do)\b", re.IGNORECASE), "greeting"),
+    ("customer", re.compile(r"\b(track|status|where.*(my )?order)\b", re.IGNORECASE), "order_status"),
+    ("customer", re.compile(r"\b(popular|trending|best seller|most ordered|recommend)\b", re.IGNORECASE), "popular"),
+    ("customer", re.compile(r"\b(cheap|value|budget|under\s*10|afford)\b", re.IGNORECASE), "value"),
+    ("customer", re.compile(r"\b(deal|discount|promo|offer)\b", re.IGNORECASE), "deals"),
+    ("customer", re.compile(r"\bpick\s?up\b", re.IGNORECASE), "faq_pickup"),
+    ("customer", re.compile(r"\bpay(ment)?\b", re.IGNORECASE), "faq_payment"),
+    ("customer", re.compile(r"\brefund\b", re.IGNORECASE), "faq_refund"),
+    ("merchant", re.compile(r"\b(hi|hello|hey|help|what can you do)\b", re.IGNORECASE), "greeting"),
+    ("merchant", re.compile(r"\b(sales|revenue|how.{0,4}(am|'m) i doing|earning)\b", re.IGNORECASE), "merchant_sales"),
+    ("merchant", re.compile(r"\b(prepare|forecast|demand|how much.*(cook|make))\b", re.IGNORECASE), "merchant_prepare"),
+    ("merchant", re.compile(r"\bsold\s?out\b", re.IGNORECASE), "merchant_sold_out"),
+    ("merchant", re.compile(r"\b(promotion|discount|deal)\b", re.IGNORECASE), "merchant_promotion"),
+    ("admin", re.compile(r"\b(hi|hello|hey|help|what can you do)\b", re.IGNORECASE), "greeting"),
+    ("admin", re.compile(r"\b(campus|demand|forecast)\b", re.IGNORECASE), "admin_demand"),
+    ("admin", re.compile(r"\b(sales|revenue|platform)\b", re.IGNORECASE), "admin_sales"),
+]
+
+
+async def answer(db: AsyncSession, user: Optional[User], message: str) -> dict:
+    role = user.role if user and user.role in ("customer", "merchant", "admin") else "guest"
+    # A guest still gets the customer-flavoured rules (popular/value/deals/FAQ);
+    # only the sign-in-required ones (order status) check the role themselves.
+    effective_role = role if role != "guest" else "customer"
+
+    matched = next((intent for rule_role, pattern, intent in RULES
+                    if rule_role == effective_role and pattern.search(message)), None)
+
+    if matched is None or matched == "greeting":
+        return _greeting(role)
+    if matched == "order_status":
+        return await _customer_order_status(db, user)
+    if matched == "popular":
+        return await _customer_popular(db)
+    if matched == "value":
+        return await _customer_value(db)
+    if matched == "deals":
+        return await _customer_deals(db)
+    if matched.startswith("faq_"):
+        return _faq(matched[len("faq_"):])
+
+    if matched in ("merchant_sales", "merchant_prepare", "merchant_sold_out", "merchant_promotion"):
+        if not user or user.role != "merchant":
+            return {"reply": "Sign in as a merchant to ask about your own sales, stock, or promotions.",
+                    "action": {"type": "link", "href": "/vendor/login", "label": "Merchant sign in"}}
+        merchant = await _merchant_profile(db, user)
+        if not merchant:
+            return {"reply": "No merchant profile found for this account.", "action": None}
+        if matched == "merchant_sales":
+            return await _merchant_sales(db, merchant)
+        if matched == "merchant_prepare":
+            return await _merchant_prepare(db, merchant)
+        if matched == "merchant_sold_out":
+            return await _merchant_sold_out(db, merchant)
+        return _merchant_promotion_help()
+
+    if matched in ("admin_demand", "admin_sales"):
+        if not user or user.role != "admin":
+            return {"reply": "Sign in as an admin to ask about platform-wide numbers.",
+                    "action": {"type": "link", "href": "/admin/login", "label": "Admin sign in"}}
+        if matched == "admin_demand":
+            return await _admin_campus_demand(db)
+        return await _admin_platform_sales(db)
+
+    return _greeting(role)

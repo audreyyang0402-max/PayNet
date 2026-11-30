@@ -587,6 +587,10 @@ class DailyStockInput(BaseModel):
     total_portions: Optional[int] = Field(default=None, ge=0, le=10000)
 
 
+class AssistantQuestion(BaseModel):
+    message: str = Field(min_length=1, max_length=300)
+
+
 class SurplusOfferCreate(BaseModel):
     menu_item_id: UUID
     pickup_slot_id: UUID
@@ -1542,19 +1546,16 @@ async def get_food_planning(db: AsyncSession = Depends(get_db), current_user: Us
     return await compute_food_planning(db, merchant)
 
 
-@app.get("/admin/food-planning/overview")
-async def get_campus_food_planning_overview(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Campus-wide read on the same per-merchant forecasts above -- the
-    'smarter food-demand forecasting' ML priority, at the level an admin
-    actually plans at (the whole campus on a given day), not one stall.
+async def build_campus_overview(db: AsyncSession) -> dict:
+    """Campus-wide read on compute_food_planning() above -- the 'smarter
+    food-demand forecasting' ML priority, at the level an admin actually
+    plans at (the whole campus on a given day), not one stall.
 
-    This sums and ranks the same compute_food_planning() every merchant
-    already sees on their own planning page -- no separate campus-level
-    model, so the two views can never quietly disagree.
+    This sums and ranks the same per-merchant forecasts merchants already see
+    on their own planning page -- no separate campus-level model, so the two
+    views (and the assistant, which also calls this) can never quietly
+    disagree with each other.
     """
-    if current_user.role != "admin":
-        raise HTTPException(status_code=403, detail="Admin privileges required.")
-
     merchants = (await db.execute(select(Merchant).where(Merchant.is_deleted.is_(False),
                                                          Merchant.is_active == True))).scalars().all()
 
@@ -1599,6 +1600,27 @@ async def get_campus_food_planning_overview(db: AsyncSession = Depends(get_db), 
             "trending_up": [row for row in trend_rows if row["trend"] == "rising"][:10],
             "trending_down": [row for row in trend_rows if row["trend"] == "falling"][:10],
             "measured": campus_measured}
+
+
+@app.get("/admin/food-planning/overview")
+async def get_campus_food_planning_overview(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin privileges required.")
+    return await build_campus_overview(db)
+
+
+@app.post("/assistant/ask")
+async def ask_assistant(payload: AssistantQuestion, db: AsyncSession = Depends(get_db),
+                       current_user: Optional[User] = Depends(get_current_user_optional)):
+    """A deliberately rule-based (keyword-matched) assistant, not an LLM call --
+    see assistant.py. It only ever answers from data already computed
+    elsewhere in this file (compute_food_planning, build_order_analytics,
+    build_campus_overview, plain counts) and never mutates anything; a
+    request that would change real data (schedule a promotion, place an
+    order) comes back as a link to the existing guarded form instead.
+    """
+    from assistant import answer
+    return await answer(db, current_user, payload.message.strip())
 
 
 @app.put("/merchants/me/food-planning/{menu_item_id}")
