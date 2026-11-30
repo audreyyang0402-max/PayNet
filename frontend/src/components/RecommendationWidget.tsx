@@ -21,9 +21,17 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
   onAddToCart: (item: DiscoveryItem) => void; loading: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState("all");
+  // Default to the curated "Campus Favourites" tab, not "Browse all" -- opening
+  // this to every available dish from every stall at once (can be 100+ cards)
+  // is exactly the "so much" complaint. "Browse all" is still there as a tab
+  // for anyone who does want the full catalog.
+  const [tab, setTab] = useState("popular");
   const [filters, setFilters] = useState<MenuFilters>(EMPTY_FILTERS);
   const [sort, setSort] = useState("popular");
+  // Even within one tab, show a manageable first page of dishes rather than
+  // rendering every match at once -- "Show more" reveals the rest on request.
+  const PAGE_SIZE = 9;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [popular, setPopular] = useState<{ id: string; quantity: number }[]>([]);
   const [pickupIds, setPickupIds] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -49,6 +57,11 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
     const refresh = setInterval(() => { if (!document.hidden) setRetry((r) => r + 1); }, 60000);
     return () => { controller.abort(); clearInterval(timer); clearInterval(refresh); };
   }, [open, retry]);
+
+  // Back to a fresh first page whenever the result set itself changes --
+  // otherwise "Show more" clicks from a previous tab/filter would carry over
+  // and show too much (or too little) right away on the new one.
+  useEffect(() => { setVisibleCount(PAGE_SIZE); }, [tab, filters, sort]);
 
   useEffect(() => {
     if (!showFilters) return;
@@ -110,7 +123,7 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
       <p className="text-xs text-slate-500">{tab === "value" ? `Best Value: dishes at or below RM${cutoff.toFixed(2)}, the lowest-quarter price threshold.` : tab === "popular" ? "Ranked by units in completed orders over the last 30 days." : tab === "deals" ? "Active merchant discounts. Final prices are checked again at checkout." : "Filter available dishes by what matters to you."}</p>
       <p role="status" className="text-sm font-semibold text-slate-700">{loading || tab === "popular" && loadingRanks ? "Loading dishes…" : `${filtered.length} dishes found`}</p>
       {!loading && !filtered.length && <div className="rounded-2xl bg-orange-50/60 p-8 text-center"><p className="font-bold">No matching dishes yet</p><p className="mt-2 text-sm text-slate-500">Try another category or widen your filters.</p><button type="button" className="mt-4 rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white" onClick={() => { setFilters(EMPTY_FILTERS); setTab("all"); }}>Show all dishes</button></div>}
-      {!loading && <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-3">{filtered.map((item) => <article key={item.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
+      {!loading && <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-3">{filtered.slice(0, visibleCount).map((item) => <article key={item.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
         <button type="button" onClick={() => onViewItem?.(item)} className="relative text-left focus-visible:outline-2 focus-visible:outline-orange-600" aria-label={`View ${item.name}`}>
           {item.image_url && <img src={item.image_url.startsWith("/") ? BACKEND_URL + item.image_url : item.image_url} alt="" loading="lazy" className="h-36 w-full object-cover sm:h-44" />}
           {offerIsActive(item.promotion) && <span className="absolute left-3 top-3 max-w-[90%] truncate rounded-lg bg-orange-600 px-2.5 py-1 text-xs font-bold text-white">{item.promotion!.name}</span>}
@@ -120,6 +133,7 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
         </button>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 p-4"><OfferPrice item={item} /><button type="button" onClick={() => onAddToCart(item)} className="rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white hover:bg-orange-700">Customise</button></div>
       </article>)}</div>}
+      {!loading && filtered.length > visibleCount && <div className="flex justify-center"><button type="button" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)} className="rounded-xl border border-orange-200 bg-orange-50 px-5 py-2.5 text-sm font-bold text-orange-800 hover:bg-orange-100">Show more ({filtered.length - visibleCount} left)</button></div>}
     </div>}
     {showFilters && <dialog ref={dialog} aria-labelledby="discovery-filter-title" onCancel={() => setShowFilters(false)} onClose={() => setShowFilters(false)} onClick={(e) => { if (e.target === e.currentTarget) setShowFilters(false); }} className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50 md:inset-y-0 md:left-auto md:right-0 md:max-h-screen md:w-[440px] md:rounded-none">
       <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white p-5"><h2 id="discovery-filter-title" className="text-lg font-bold">Find your meal</h2><button autoFocus type="button" aria-label="Close filters" onClick={() => setShowFilters(false)} className="rounded-full bg-slate-100 px-3 py-1.5 text-xl">×</button></div>
