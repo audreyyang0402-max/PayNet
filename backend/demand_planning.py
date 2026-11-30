@@ -110,7 +110,13 @@ def trained_forecast(observations: list[tuple[date, int]], target: date,
     coefficients = _fit_ridge(train, origin)
     baseline_error = mean(abs(_weekday_baseline(train, day) - actual) for day, actual in validation)
     model_error = mean(abs(_predict(coefficients, day, origin) - actual) for day, actual in validation)
-    selected = model_error + 0.25 < baseline_error
+    # A flat absolute margin ("beat the baseline by 0.25 portions") is too easy
+    # for high-volume dishes (0.25 is noise against a baseline of 50) and too
+    # hard for low-volume ones, so the margin scales with the baseline itself:
+    # at least a tenth of the baseline's own error, with 0.25 portions as a
+    # floor so a near-zero baseline error still demands a real improvement.
+    margin = max(0.25, baseline_error * 0.1)
+    selected = model_error + margin < baseline_error
     combined = train + validation
     coefficients = _fit_ridge(combined, origin)
     holdout_baseline = mean(abs(_weekday_baseline(combined, day) - actual) for day, actual in holdout)
