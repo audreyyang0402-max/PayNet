@@ -40,7 +40,7 @@ from models import Base, User, Merchant, MenuItem, DailyFoodLog, DailyItemStock,
 from admin_audit import log_admin_action, is_super_admin
 from promotions import router as promotions_router, MIGRATIONS as PROMOTION_MIGRATIONS, active_promotions, public_offer, discounted_price, money
 
-from auth import hash_password, verify_password, create_access_token, get_current_user, DELETED_EMAIL_DOMAIN, validate_password, password_stamp
+from auth import hash_password, verify_password, create_access_token, get_current_user, get_current_user_optional, DELETED_EMAIL_DOMAIN, validate_password, password_stamp
 from email_verification import check_code, normalize_email
 from email_service import send_order_ready_email
 from pickup_schedule import MYT as PICKUP_MYT, PickupSchedule, candidate_times, default_schedule, is_closed
@@ -682,22 +682,84 @@ async def recommendation_pickup_availability(db: AsyncSession = Depends(get_db))
 @app.get("/recommendations/items")
 async def get_recommended_items(
     limit: int = Query(default=20, ge=1, le=100),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     # Public aggregate counts only: never expose individual customer/order data.
     quantity = func.sum(OrderItem.quantity)
+    item_display_filters = (
+        MenuItem.is_available == True, MenuItem.price > 0,
+        MenuItem.image_url.isnot(None), func.length(func.trim(MenuItem.image_url)) > 0,
+        Merchant.is_active == True,
+    )
+    base_filters = (
+        Order.status == "completed", Order.created_at >= datetime.now(timezone.utc) - timedelta(days=30),
+        *item_display_filters,
+    )
     result = await db.execute(
         select(MenuItem.id, quantity.label("quantity"))
         .join(OrderItem, OrderItem.menu_item_id == MenuItem.id)
         .join(Order, Order.id == OrderItem.order_id)
         .join(Merchant, Merchant.id == MenuItem.merchant_id)
-        .where(Order.status == "completed", Order.created_at >= datetime.now(timezone.utc) - timedelta(days=30),
-               MenuItem.is_available == True, MenuItem.price > 0,
-               MenuItem.image_url.isnot(None), func.length(func.trim(MenuItem.image_url)) > 0,
-               Merchant.is_active == True)
-        .group_by(MenuItem.id).order_by(quantity.desc(), MenuItem.id).limit(limit)
+        .where(*base_filters)
+        .group_by(MenuItem.id).order_by(quantity.desc(), MenuItem.id).limit(max(limit, 100))
     )
-    return [{"id": str(row.id), "quantity": int(row.quantity)} for row in result]
+    # This is the anonymous/cold-start baseline: campus-wide popularity over the
+    # last 30 days. Every visitor gets at least this; it's also what everyone
+    # got before personalization existed.
+    global_scores: dict = {row.id: int(row.quantity) for row in result}
+
+    personal_scores: dict = {}
+    if current_user is not None and current_user.role == "customer":
+        # "Customers who ordered what you've ordered also ordered..." -- a plain,
+        # explainable co-occurrence score, not a trained model: find every order
+        # this customer has completed, then look at what OTHER customers bought
+        # alongside those same dishes. No separate ML library or training step,
+        # same transparent-over-fancy spirit as the food-planning forecaster.
+        my_recent_items = (await db.execute(
+            select(OrderItem.menu_item_id).join(Order, Order.id == OrderItem.order_id)
+            .where(Order.customer_id == current_user.id, Order.status == "completed",
+                   Order.created_at >= datetime.now(timezone.utc) - timedelta(days=90))
+            .distinct()
+        )).scalars().all()
+
+        if my_recent_items:
+            sibling_orders = select(OrderItem.order_id).where(OrderItem.menu_item_id.in_(my_recent_items)).distinct().subquery()
+            co_quantity = func.sum(OrderItem.quantity)
+            co_result = await db.execute(
+                select(MenuItem.id, co_quantity.label("quantity"))
+                .join(OrderItem, OrderItem.menu_item_id == MenuItem.id)
+                .join(Order, Order.id == OrderItem.order_id)
+                .join(Merchant, Merchant.id == MenuItem.merchant_id)
+                .where(*base_filters, OrderItem.order_id.in_(select(sibling_orders.c.order_id)))
+                .group_by(MenuItem.id)
+            )
+            personal_scores = {row.id: int(row.quantity) for row in co_result}
+
+            # A gentle boost for the merchants this customer already orders from --
+            # cheap to compute, and a real, honest signal of their own preference.
+            my_merchant_ids = (await db.execute(
+                select(MenuItem.merchant_id).join(OrderItem, OrderItem.menu_item_id == MenuItem.id)
+                .where(OrderItem.menu_item_id.in_(my_recent_items)).distinct()
+            )).scalars().all()
+            if my_merchant_ids:
+                # Not limited to already-popular items -- the whole point of this
+                # boost is to surface a favorite stall's other dishes, popular
+                # or not, not just repeat what the popularity ranking already shows.
+                same_merchant_ids = (await db.execute(
+                    select(MenuItem.id).join(Merchant, Merchant.id == MenuItem.merchant_id)
+                    .where(MenuItem.merchant_id.in_(my_merchant_ids), *item_display_filters)
+                )).scalars().all()
+                for item_id in same_merchant_ids:
+                    personal_scores[item_id] = personal_scores.get(item_id, 0) + 2
+
+    # Blend: personal signal counts for more than raw popularity, but popularity
+    # still matters so a customer isn't only ever shown the same few dishes.
+    # Falls back to pure popularity for anyone with no history (or logged out).
+    all_ids = set(global_scores) | set(personal_scores)
+    blended = {item_id: global_scores.get(item_id, 0) + personal_scores.get(item_id, 0) * 3 for item_id in all_ids}
+    ranked_ids = sorted(blended, key=lambda item_id: (-blended[item_id], str(item_id)))[:limit]
+    return [{"id": str(item_id), "quantity": blended[item_id]} for item_id in ranked_ids]
 
 
 

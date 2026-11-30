@@ -466,7 +466,6 @@ export default function Home() {
     const isSpicy = savedSpiceLevel
       ? !["non-spicy", "non spicy", "not spicy", "tidak pedas"].includes(savedSpiceLevel)
       : hasSpicyWord && !isExplicitlyNonSpicy;
-    const isRahmah = Number(item.price) <= 5.0;
 
     return (
       <article
@@ -497,11 +496,6 @@ export default function Home() {
           )}
 
           <div className="absolute top-2 left-2 flex flex-wrap gap-1">
-            {isRahmah && (
-              <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white shadow">
-                🍚 RM5 Rahmah
-              </span>
-            )}
             {isSpicy && (
               <span className="rounded-md bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white shadow">
                 🌶️ Spicy

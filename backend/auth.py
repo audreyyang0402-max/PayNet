@@ -24,6 +24,10 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days expiration
 DELETED_EMAIL_DOMAIN = "deleted.invalid"
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
+# auto_error=False so a request with no (or a bad) token just gets None back
+# instead of a 401 -- for endpoints that work for anyone, but can tailor the
+# response when the caller happens to be signed in (e.g. recommendations).
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="auth/login", auto_error=False)
 
 
 def validate_password(password: str):
@@ -84,4 +88,30 @@ async def get_current_user(
         raise credentials_exception
     if not hmac.compare_digest(str(payload.get("pwd", "")), password_stamp(user.password_hash)):
         raise credentials_exception
+    return user
+
+
+async def get_current_user_optional(
+    token: Optional[str] = Depends(oauth2_scheme_optional),
+    db: AsyncSession = Depends(get_db),
+) -> Optional[User]:
+    """Same checks as get_current_user, but returns None instead of raising --
+    for endpoints that should work for a signed-out visitor too, just without
+    whatever extra, personalized touch a signed-in user's token unlocks."""
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            return None
+    except JWTError:
+        return None
+
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalars().first()
+    if user is None or user.is_deleted or user.email.endswith("@" + DELETED_EMAIL_DOMAIN):
+        return None
+    if not hmac.compare_digest(str(payload.get("pwd", "")), password_stamp(user.password_hash)):
+        return None
     return user

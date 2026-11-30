@@ -5,13 +5,15 @@ import { BACKEND_URL } from "@/lib/backend-url";
 import { isDisplayableFood } from "@/lib/menu-visibility";
 import { customerPrice, offerIsActive } from "@/lib/promotions";
 import { EMPTY_FILTERS, matchesFilters, metadata, type DiscoveryItem, type DiscoveryMerchant, type MenuFilters } from "@/lib/menu-filters";
-import { parseMenuDescription } from "@/lib/menu-customizations";
+import { parseMenuDescription, getMenuCustomizationPolicy } from "@/lib/menu-customizations";
 import OfferPrice from "./OfferPrice";
 
+// "RM5 & Below" was dropped -- feedback was that it isn't actually a price
+// point campus customers shop by, so it wasn't earning its spot as a tab.
 const TABS = [
   ["all", "🍽️", "Browse all"], ["deals", "🏷️", "Deals & Discounts"],
   ["value", "✨", "Best Value"], ["budget", "💰", "Under RM10"],
-  ["rahmah", "🍚", "RM5 & Below"], ["not-spicy", "🌱", "Not Spicy"],
+  ["not-spicy", "🌱", "Not Spicy"],
   ["popular", "⭐", "Campus Favourites"],
 ];
 const control = "rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100";
@@ -28,10 +30,9 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
   const [tab, setTab] = useState("popular");
   const [filters, setFilters] = useState<MenuFilters>(EMPTY_FILTERS);
   const [sort, setSort] = useState("popular");
-  // Even within one tab, show a manageable first page of dishes rather than
-  // rendering every match at once -- "Show more" reveals the rest on request.
-  const PAGE_SIZE = 9;
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // A recommendation list that shows practically the whole menu isn't really
+  // a recommendation anymore -- cap it at a genuinely curated handful, full stop.
+  const MAX_RESULTS = 8;
   const [popular, setPopular] = useState<{ id: string; quantity: number }[]>([]);
   const [pickupIds, setPickupIds] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -44,8 +45,13 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
+    // Signed-in customers get a personalized ranking (the backend blends in
+    // their own order history); logged-out visitors still get the plain
+    // campus-popularity ranking exactly as before. The endpoint itself decides
+    // -- this just passes the token along when one exists.
+    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
     Promise.all([
-      fetch(`${BACKEND_URL}/recommendations/items?limit=100`, { signal: controller.signal, cache: "no-store" }),
+      fetch(`${BACKEND_URL}/recommendations/items?limit=100`, { signal: controller.signal, cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : undefined }),
       fetch(`${BACKEND_URL}/recommendations/pickup-availability`, { signal: controller.signal, cache: "no-store" }),
     ]).then(async ([ranks, slots]) => {
       if (!ranks.ok || !slots.ok) throw new Error("Popularity or pickup filters could not refresh. Other menu filters are still available.");
@@ -57,11 +63,6 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
     const refresh = setInterval(() => { if (!document.hidden) setRetry((r) => r + 1); }, 60000);
     return () => { controller.abort(); clearInterval(timer); clearInterval(refresh); };
   }, [open, retry]);
-
-  // Back to a fresh first page whenever the result set itself changes --
-  // otherwise "Show more" clicks from a previous tab/filter would carry over
-  // and show too much (or too little) right away on the new one.
-  useEffect(() => { setVisibleCount(PAGE_SIZE); }, [tab, filters, sort]);
 
   useEffect(() => {
     if (!showFilters) return;
@@ -76,13 +77,26 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
   const categories = [...new Set(available.map((item) => metadata(item, "Category")).filter(Boolean))].sort();
   const locations = [...new Set(merchants.map((m) => m.location || "").filter(Boolean))].sort();
   const ranked = new Map(popular.map((item) => [item.id, item.quantity]));
-  const prices = available.map((item) => Number(item.price)).sort((a, b) => a - b);
-  const cutoff = prices[Math.max(0, Math.ceil(prices.length * .25) - 1)] || 0;
+  // Drinks are priced on a totally different scale from food (a RM4 drink and a
+  // RM4 main aren't comparable), so they'd otherwise skew "cheapest food" math
+  // and quietly pad out "Under RM10" with drinks instead of actual meals.
+  const isBeverageItem = (item: DiscoveryItem) => getMenuCustomizationPolicy(item.name, item.description).isBeverage;
+  const isComboItem = (item: DiscoveryItem) => metadata(item, "Category") === "Set Meals / Combos" || /\bcombo\b/i.test(`${item.name} ${item.description || ""}`);
+  const foodPrices = available.filter((item) => !isBeverageItem(item)).map((item) => Number(item.price)).sort((a, b) => a - b);
+  // Stricter cutoff (15th percentile, not 25th) and food-only, so "Best Value"
+  // doesn't fill up with everyday-priced dishes just because they're cheaper
+  // than an unrelated drink. Combo/set-meal items also qualify up to the median
+  // food price -- a RM5 roti + egg combo is a legitimate deal even if it's not
+  // in the cheapest 15% outright.
+  const valueCutoff = foodPrices[Math.max(0, Math.ceil(foodPrices.length * .15) - 1)] || 0;
+  const medianFoodPrice = foodPrices[Math.floor(foodPrices.length / 2)] || 0;
   const filtered = available.filter((item) => {
     const spice = metadata(item, "Spiciness").toLowerCase();
+    const beverage = isBeverageItem(item);
     const tabMatches = tab === "all" || tab === "deals" && offerIsActive(item.promotion)
-      || tab === "value" && item.price <= cutoff || tab === "budget" && item.price < 10
-      || tab === "rahmah" && item.price <= 5 || tab === "popular" && ranked.has(item.id)
+      || tab === "value" && !beverage && (item.price <= valueCutoff || isComboItem(item) && item.price <= medianFoodPrice)
+      || tab === "budget" && !beverage && item.price < 10
+      || tab === "popular" && ranked.has(item.id)
       || tab === "not-spicy" && ["non-spicy", "non spicy", "not spicy"].includes(spice);
     return tabMatches && matchesFilters(item, filters, merchants, pickupIds);
   }).sort((a, b) => {
@@ -108,7 +122,7 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
 
   return <section className="overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-sm">
     <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between gap-4 bg-gradient-to-r from-orange-600 to-amber-500 px-5 py-5 text-left text-white sm:px-6">
-      <span><span className="block text-lg font-bold">✨ Recommended For You</span><span className="mt-1 block text-sm text-orange-50">Find your next meal, your way</span></span>
+      <span><span className="block text-lg font-bold">Recommended For You</span><span className="mt-1 block text-sm text-orange-50">Find your next meal, your way</span></span>
       <span className="rounded-xl border border-white/30 bg-white/20 px-4 py-2 text-sm font-bold">{open ? "Close ▲" : "Explore ▼"}</span>
     </button>
     {open && <div className="space-y-4 p-4 sm:p-6">
@@ -120,20 +134,23 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
       </div>
       {chips.length > 0 && <div className="flex flex-wrap items-center gap-2">{chips.map((chip, i) => <button key={`${chip.label}:${i}`} type="button" onClick={chip.remove} aria-label={`Remove ${chip.label} filter`} className="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-800">{chip.label} ×</button>)}<button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="text-xs font-semibold text-slate-600 underline">Clear filters</button></div>}
       {error && <p role="status" className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">{error} <button type="button" onClick={() => setRetry((r) => r + 1)} className="font-bold underline">Retry</button></p>}
-      <p className="text-xs text-slate-500">{tab === "value" ? `Best Value: dishes at or below RM${cutoff.toFixed(2)}, the lowest-quarter price threshold.` : tab === "popular" ? "Ranked by units in completed orders over the last 30 days." : tab === "deals" ? "Active merchant discounts. Final prices are checked again at checkout." : "Filter available dishes by what matters to you."}</p>
-      <p role="status" className="text-sm font-semibold text-slate-700">{loading || tab === "popular" && loadingRanks ? "Loading dishes…" : `${filtered.length} dishes found`}</p>
+      <p className="text-xs text-slate-500">{tab === "value" ? `Best Value: food dishes at or below RM${valueCutoff.toFixed(2)} (the cheapest 15%), plus combo/set deals priced at or below the median. Drinks aren't counted.` : tab === "budget" ? "Food dishes under RM10. Drinks are priced separately and aren't counted here." : tab === "popular" ? "Ranked by how many students actually ordered each dish in the last 30 days, plus your own order history if you're signed in." : tab === "deals" ? "Active merchant discounts. Final prices are checked again at checkout." : "Filter available dishes by what matters to you."}</p>
+      <p role="status" className="text-sm font-semibold text-slate-700">{loading || tab === "popular" && loadingRanks ? "Loading dishes…" : `${Math.min(filtered.length, MAX_RESULTS)} of ${filtered.length} dishes shown`}</p>
       {!loading && !filtered.length && <div className="rounded-2xl bg-orange-50/60 p-8 text-center"><p className="font-bold">No matching dishes yet</p><p className="mt-2 text-sm text-slate-500">Try another category or widen your filters.</p><button type="button" className="mt-4 rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white" onClick={() => { setFilters(EMPTY_FILTERS); setTab("all"); }}>Show all dishes</button></div>}
-      {!loading && <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-3">{filtered.slice(0, visibleCount).map((item) => <article key={item.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
+      {!loading && <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-3">{filtered.slice(0, MAX_RESULTS).map((item) => <article key={item.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
         <button type="button" onClick={() => onViewItem?.(item)} className="relative text-left focus-visible:outline-2 focus-visible:outline-orange-600" aria-label={`View ${item.name}`}>
           {item.image_url && <img src={item.image_url.startsWith("/") ? BACKEND_URL + item.image_url : item.image_url} alt="" loading="lazy" className="h-36 w-full object-cover sm:h-44" />}
           {offerIsActive(item.promotion) && <span className="absolute left-3 top-3 max-w-[90%] truncate rounded-lg bg-orange-600 px-2.5 py-1 text-xs font-bold text-white">{item.promotion!.name}</span>}
+          {/* A plain-language reason the ranking included this dish -- the point
+              isn't to hide the model behind a black box, it's to show, in one
+              line, why a real number of students ordering it made it worth showing. */}
+          {ranked.has(item.id) && <span className="absolute right-3 top-3 rounded-lg bg-slate-900/80 px-2 py-1 text-[10px] font-bold text-white">🔥 {ranked.get(item.id)} ordered recently</span>}
           <span className="block px-4 pt-3 text-xs font-semibold text-orange-700">{merchants.find((m) => m.id === item.merchant_id)?.name || "Campus stall"}</span>
           <span className="mt-1 block px-4 text-sm font-bold text-slate-900">{item.name}</span>
           <span className="mx-4 mt-2 line-clamp-2 min-h-8 text-xs leading-relaxed text-slate-500">{parseMenuDescription(item.description).description || "View dish details and options."}</span>
         </button>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 p-4"><OfferPrice item={item} /><button type="button" onClick={() => onAddToCart(item)} className="rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white hover:bg-orange-700">Customise</button></div>
       </article>)}</div>}
-      {!loading && filtered.length > visibleCount && <div className="flex justify-center"><button type="button" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)} className="rounded-xl border border-orange-200 bg-orange-50 px-5 py-2.5 text-sm font-bold text-orange-800 hover:bg-orange-100">Show more ({filtered.length - visibleCount} left)</button></div>}
     </div>}
     {showFilters && <dialog ref={dialog} aria-labelledby="discovery-filter-title" onCancel={() => setShowFilters(false)} onClose={() => setShowFilters(false)} onClick={(e) => { if (e.target === e.currentTarget) setShowFilters(false); }} className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50 md:inset-y-0 md:left-auto md:right-0 md:max-h-screen md:w-[440px] md:rounded-none">
       <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white p-5"><h2 id="discovery-filter-title" className="text-lg font-bold">Find your meal</h2><button autoFocus type="button" aria-label="Close filters" onClick={() => setShowFilters(false)} className="rounded-full bg-slate-100 px-3 py-1.5 text-xl">×</button></div>
