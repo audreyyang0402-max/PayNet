@@ -15,7 +15,7 @@ from typing import Optional
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from models import MenuItem, Merchant, Order, OrderItem, Promotion, User
+from models import MenuItem, Merchant, Order, OrderItem, Promotion, RefundRequest, User
 
 # Same heuristic as the frontend's beverage detection (menu-customizations.ts)
 # -- a category tag if the merchant set one, else a name/description match.
@@ -41,15 +41,22 @@ FAQ = {
 }
 
 MENUS = {
-    "customer": "Ask me things like \"what's popular\", \"what's cheap\", \"any deals right now\", \"where's my order\", or \"how does pickup/payment/refund work\".",
+    "customer": "Ask me things like \"what's popular\", \"what's cheap\", \"anything halal/vegetarian\", \"any deals right now\", \"where's my order\", or \"how does pickup/payment/refund work\".",
     "merchant": "Ask me things like \"how are my sales today\", \"what should I prepare\", \"any sold out items\", or \"how do I create a promotion\".",
-    "admin": "Ask me things like \"campus demand\" or \"platform sales today\".",
+    "admin": "Ask me things like \"campus demand\", \"platform sales today\", or \"any refunds waiting on me\".",
     "guest": "Sign in to ask about your own orders -- I can still tell you what's popular, what's cheap, or how pickup/payment/refunds work.",
 }
+
+THANKS_PATTERN = re.compile(r"\b(thanks|thank you|thx|cheers|appreciate it)\b", re.IGNORECASE)
+DIETARY_WORDS = ["halal", "vegetarian", "vegan", "gluten-free", "gluten free"]
 
 
 def _greeting(role: str) -> dict:
     return {"reply": f"Hi! {MENUS.get(role, MENUS['guest'])}", "action": None}
+
+
+def _thanks() -> dict:
+    return {"reply": "You're welcome! Ask away if anything else comes up.", "action": None}
 
 
 def _faq(key: str) -> dict:
@@ -101,6 +108,26 @@ async def _customer_deals(db: AsyncSession) -> dict:
         return {"reply": "No active promotions right now -- check back later.", "action": None}
     listed = "; ".join(f"{promo} on {item} ({merchant})" for promo, item, merchant in rows[:5])
     return {"reply": f"Active deals: {listed}.", "action": {"type": "link", "href": "/", "label": "Browse Deals & Discounts"}}
+
+
+async def _customer_dietary(db: AsyncSession, message: str) -> dict:
+    # Reuses the merchant's own "[Dietary: Halal, Vegetarian, ...]" description
+    # tag -- same convention the menu-manager UI writes, so this never
+    # fabricates a dietary claim the merchant didn't themselves enter.
+    word = next((candidate for candidate in DIETARY_WORDS if candidate.replace("-", " ") in message.lower()
+                or candidate.replace(" ", "-") in message.lower()), None)
+    if word is None:
+        return {"reply": "Which dietary need -- halal, vegetarian, vegan, or gluten-free?", "action": None}
+    label = "Gluten-Free" if "gluten" in word else word.capitalize()
+    items = (await db.execute(
+        select(MenuItem).join(Merchant, Merchant.id == MenuItem.merchant_id)
+        .where(MenuItem.is_available == True, Merchant.is_active == True,
+               MenuItem.description.ilike(f"%Dietary:%{label}%"))
+    )).scalars().all()
+    if not items:
+        return {"reply": f"No dishes are currently tagged {label} -- that just means no merchant has marked one yet, not that none qualify.", "action": None}
+    listed = "; ".join(item.name for item in items[:5])
+    return {"reply": f"Tagged {label}: {listed}.", "action": {"type": "link", "href": "/", "label": "Browse the menu"}}
 
 
 async def _customer_order_status(db: AsyncSession, user: Optional[User]) -> dict:
@@ -189,26 +216,41 @@ async def _admin_platform_sales(db: AsyncSession) -> dict:
             "action": {"type": "link", "href": "/admin/analytics", "label": "Open Platform Analytics"}}
 
 
+async def _admin_refunds(db: AsyncSession) -> dict:
+    # "verified" is the only closed refund status (see REFUND_STATUS_LABELS in
+    # main.py); everything else still needs someone's attention.
+    pending = (await db.execute(
+        select(func.count()).select_from(RefundRequest).where(RefundRequest.status != "verified")
+    )).scalar_one()
+    if not pending:
+        return {"reply": "No refund cases are waiting right now.", "action": {"type": "link", "href": "/admin/refunds", "label": "Open Refunds"}}
+    return {"reply": f"{pending} refund case(s) still open (not yet verified/closed).",
+            "action": {"type": "link", "href": "/admin/refunds", "label": "Open Refunds"}}
+
+
 # Checked in order, first match wins -- a more specific rule (e.g. "track my
 # order") is listed before a broader one, the same keyword-matching style
 # already used for category/beverage detection elsewhere in this codebase.
+# Deliberately no standalone "greeting" rule: a message like "hi, how are my
+# sales today" should answer the real question, not stop at "hi". A bare
+# greeting/help message naturally matches nothing below and falls through to
+# the greeting reply at the end of answer() instead.
 RULES: list[tuple[str, re.Pattern, str]] = [
-    ("customer", re.compile(r"\b(hi|hello|hey|help|what can you do)\b", re.IGNORECASE), "greeting"),
-    ("customer", re.compile(r"\b(track|status|where.*(my )?order)\b", re.IGNORECASE), "order_status"),
-    ("customer", re.compile(r"\b(popular|trending|best seller|most ordered|recommend)\b", re.IGNORECASE), "popular"),
-    ("customer", re.compile(r"\b(cheap|value|budget|under\s*10|afford)\b", re.IGNORECASE), "value"),
-    ("customer", re.compile(r"\b(deal|discount|promo|offer)\b", re.IGNORECASE), "deals"),
+    ("customer", re.compile(r"\b(track|status|where.*(my )?order|order.*(ready|confirmed|arrived))\b", re.IGNORECASE), "order_status"),
+    ("customer", re.compile(r"\b(popular|trending|best seller|top dish|favou?rite|most ordered|recommend)\b", re.IGNORECASE), "popular"),
+    ("customer", re.compile(r"\b(cheap|value|budget|affordable|under\s*10|less than\s*10|afford)\b", re.IGNORECASE), "value"),
+    ("customer", re.compile(r"\b(deal|discount|promo|offer)s?\b", re.IGNORECASE), "deals"),
+    ("customer", re.compile(r"\b(halal|vegetarian|vegan|gluten[\s-]?free)\b", re.IGNORECASE), "dietary"),
     ("customer", re.compile(r"\bpick\s?up\b", re.IGNORECASE), "faq_pickup"),
     ("customer", re.compile(r"\bpay(ment)?\b", re.IGNORECASE), "faq_payment"),
     ("customer", re.compile(r"\brefund\b", re.IGNORECASE), "faq_refund"),
-    ("merchant", re.compile(r"\b(hi|hello|hey|help|what can you do)\b", re.IGNORECASE), "greeting"),
-    ("merchant", re.compile(r"\b(sales|revenue|how.{0,4}(am|'m) i doing|earning)\b", re.IGNORECASE), "merchant_sales"),
-    ("merchant", re.compile(r"\b(prepare|forecast|demand|how much.*(cook|make))\b", re.IGNORECASE), "merchant_prepare"),
-    ("merchant", re.compile(r"\bsold\s?out\b", re.IGNORECASE), "merchant_sold_out"),
-    ("merchant", re.compile(r"\b(promotion|discount|deal)\b", re.IGNORECASE), "merchant_promotion"),
-    ("admin", re.compile(r"\b(hi|hello|hey|help|what can you do)\b", re.IGNORECASE), "greeting"),
-    ("admin", re.compile(r"\b(campus|demand|forecast)\b", re.IGNORECASE), "admin_demand"),
-    ("admin", re.compile(r"\b(sales|revenue|platform)\b", re.IGNORECASE), "admin_sales"),
+    ("merchant", re.compile(r"\b(sales|revenue|how.{0,4}(am|'m) i doing|earning|how much.*(earn|earned|made))\b", re.IGNORECASE), "merchant_sales"),
+    ("merchant", re.compile(r"\b(prepare|forecast|demand|how many portions|how much.*(cook|make))\b", re.IGNORECASE), "merchant_prepare"),
+    ("merchant", re.compile(r"\b(sold\s?out|out of stock|unavailable)\b", re.IGNORECASE), "merchant_sold_out"),
+    ("merchant", re.compile(r"\b(promotion|discount|deal)s?\b", re.IGNORECASE), "merchant_promotion"),
+    ("admin", re.compile(r"\b(campus|demand|forecast|how busy|expected orders)\b", re.IGNORECASE), "admin_demand"),
+    ("admin", re.compile(r"\brefunds?\b", re.IGNORECASE), "admin_refunds"),
+    ("admin", re.compile(r"\b(sales|revenue|platform|today'?s numbers)\b", re.IGNORECASE), "admin_sales"),
 ]
 
 
@@ -218,10 +260,13 @@ async def answer(db: AsyncSession, user: Optional[User], message: str) -> dict:
     # only the sign-in-required ones (order status) check the role themselves.
     effective_role = role if role != "guest" else "customer"
 
+    if THANKS_PATTERN.search(message):
+        return _thanks()
+
     matched = next((intent for rule_role, pattern, intent in RULES
                     if rule_role == effective_role and pattern.search(message)), None)
 
-    if matched is None or matched == "greeting":
+    if matched is None:
         return _greeting(role)
     if matched == "order_status":
         return await _customer_order_status(db, user)
@@ -231,6 +276,8 @@ async def answer(db: AsyncSession, user: Optional[User], message: str) -> dict:
         return await _customer_value(db)
     if matched == "deals":
         return await _customer_deals(db)
+    if matched == "dietary":
+        return await _customer_dietary(db, message)
     if matched.startswith("faq_"):
         return _faq(matched[len("faq_"):])
 
@@ -249,12 +296,14 @@ async def answer(db: AsyncSession, user: Optional[User], message: str) -> dict:
             return await _merchant_sold_out(db, merchant)
         return _merchant_promotion_help()
 
-    if matched in ("admin_demand", "admin_sales"):
+    if matched in ("admin_demand", "admin_sales", "admin_refunds"):
         if not user or user.role != "admin":
             return {"reply": "Sign in as an admin to ask about platform-wide numbers.",
                     "action": {"type": "link", "href": "/admin/login", "label": "Admin sign in"}}
         if matched == "admin_demand":
             return await _admin_campus_demand(db)
+        if matched == "admin_refunds":
+            return await _admin_refunds(db)
         return await _admin_platform_sales(db)
 
     return _greeting(role)
