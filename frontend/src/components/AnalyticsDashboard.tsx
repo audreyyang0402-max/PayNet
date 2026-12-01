@@ -8,6 +8,7 @@ import DailyStatistics, { type DailyStats } from "./DailyStatistics";
 import CustomerSpendingDashboard from "./CustomerSpendingDashboard";
 import MerchantPromotions from "./MerchantPromotions";
 import CampusDemandOverview from "./CampusDemandOverview";
+import CustomerSegments from "./CustomerSegments";
 
 type Analytics = {
   period_days: number;
@@ -149,6 +150,8 @@ function SalesDashboard({ audience, embedded = false }: { audience: string; embe
         </header>
 
         {isAdmin && <CampusDemandOverview />}
+
+        {isAdmin && <CustomerSegments />}
 
         {isAdmin && <div className="rounded-2xl border border-teal-200 bg-teal-50 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
           <div><p className="font-semibold text-slate-900">Food planning research dataset</p><p className="mt-1 text-xs text-slate-600">Last 90 days · pseudonymous dish and merchant codes · blank demand means availability is unknown.</p></div>

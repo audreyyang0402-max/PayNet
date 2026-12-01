@@ -1612,6 +1612,39 @@ async def get_campus_food_planning_overview(db: AsyncSession = Depends(get_db), 
     return await build_campus_overview(db)
 
 
+@app.get("/admin/customers/segments")
+async def get_customer_segments(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Unsupervised customer segmentation -- k-means over each customer's own
+    standardized recency/frequency/spend (see customer_segmentation.py). A
+    different ML paradigm than the regression behind food-demand forecasting
+    or the plain counts behind recommendations: it groups customers by
+    behaviour instead of predicting a number or ranking a list, so it rounds
+    out the ML on this platform rather than duplicating it.
+    """
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin privileges required.")
+    from customer_analytics import MYT, PAID
+    from customer_segmentation import segment_customers
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(MYT).date()
+    rows_result = await db.execute(
+        select(User.id, User.name, User.email, func.max(Order.created_at).label("last_order"),
+               func.count(Order.id).label("orders"), func.sum(Order.total_price).label("spent"))
+        .join(Order, Order.customer_id == User.id)
+        .where(User.role == "customer", User.is_deleted.is_(False), Order.status.in_(PAID))
+        .group_by(User.id, User.name, User.email)
+    )
+    rows = []
+    for row in rows_result.all():
+        last_order = row.last_order
+        if last_order.tzinfo is None:
+            last_order = last_order.replace(tzinfo=timezone.utc)
+        rows.append({"customer_id": row.id, "name": row.name, "email": row.email,
+                    "last_order": last_order.astimezone(MYT).date(),
+                    "orders": int(row.orders), "spent": float(row.spent)})
+    return segment_customers(rows, today)
+
+
 @app.post("/assistant/ask")
 async def ask_assistant(payload: AssistantQuestion, db: AsyncSession = Depends(get_db),
                        current_user: Optional[User] = Depends(get_current_user_optional)):
