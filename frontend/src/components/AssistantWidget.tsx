@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCart } from "@/context/CartContext";
 import { BACKEND_URL } from "@/lib/backend-url";
 
 type Action = { type: "link"; href: string; label: string } | null;
@@ -21,6 +23,8 @@ export default function AssistantWidget() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const { cart } = useCart();
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -53,10 +57,15 @@ export default function AssistantWidget() {
     }
   }
 
-  // The page's floating cart bar and drawer also sit at the bottom of the
-  // screen (on mobile especially) -- a fixed, generous offset keeps this
-  // clear of them everywhere without coupling to any one page's cart state.
-  return <div className="fixed bottom-20 right-4 z-40 sm:bottom-6 sm:right-6">
+  // Mirrors CartSummary.tsx's own visibility rule exactly (empty cart, or on
+  // "/checkout"/"/" where that bar never renders at all) rather than a blanket
+  // offset -- so on every page where there's nothing to clear (home included,
+  // which is where this was reported as "floating", since home has its own
+  // header cart and CartSummary always hides there), the bubble sits at the
+  // true bottom of the screen like a normal chat launcher.
+  const cartBarVisible = cart.length > 0 && pathname !== "/checkout" && pathname !== "/";
+
+  return <div className={`fixed right-4 z-40 sm:right-6 ${cartBarVisible ? "bottom-24" : "bottom-4 sm:bottom-6"}`}>
     {open && <div className="mb-3 flex h-[28rem] w-[20rem] flex-col overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-2xl sm:w-[22rem]">
       <div className="flex items-center justify-between bg-gradient-to-r from-orange-600 to-amber-500 px-4 py-3 text-white">
         <div><p className="text-sm font-bold">Campus Express Lane Assistant</p><p className="text-[11px] text-orange-50">Answers from live data, not a chatbot guess.</p></div>

@@ -4,6 +4,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   TERMS_TITLE,
   TERMS_SUBTITLE,
@@ -40,9 +41,11 @@ export default function SiteFooter() {
             <div className="grid grid-cols-2 gap-x-10 gap-y-2 text-[11px]">
               <div className="space-y-2">
                 <p className="font-bold uppercase tracking-widest text-stone-400">Platform</p>
-                <a href="/" className="block hover:text-orange-600 transition-colors">Marketplace</a>
-                <a href="/profile" className="block hover:text-orange-600 transition-colors">My Profile</a>
-                <a href="/orders" className="block hover:text-orange-600 transition-colors">My Orders</a>
+                <Link href="/" className="block hover:text-orange-600 transition-colors">Marketplace</Link>
+                <Link href="/about" className="block hover:text-orange-600 transition-colors">About Us</Link>
+                <Link href="/events" className="block hover:text-orange-600 transition-colors">Events</Link>
+                <Link href="/profile" className="block hover:text-orange-600 transition-colors">My Profile</Link>
+                <Link href="/orders" className="block hover:text-orange-600 transition-colors">My Orders</Link>
               </div>
               <div className="space-y-2">
                 <p className="font-bold uppercase tracking-widest text-stone-400">Support</p>
@@ -54,7 +57,7 @@ export default function SiteFooter() {
                 >
                   Terms &amp; Conditions
                 </button>
-                <a href="/forgot-password" className="block hover:text-orange-600 transition-colors">Reset Password</a>
+                <Link href="/forgot-password" className="block hover:text-orange-600 transition-colors">Reset Password</Link>
               </div>
             </div>
           </div>
