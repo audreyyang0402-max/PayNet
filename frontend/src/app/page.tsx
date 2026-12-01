@@ -834,6 +834,10 @@ export default function Home() {
               setSelectedMenuItem(null);
             }
           }}
+          onSelectOther={(itemId) => {
+            const found = allMenuItems.find((candidate) => candidate.id === itemId);
+            if (found) setSelectedMenuItem(found);
+          }}
         />
       )}
       {isMobileCartOpen && (

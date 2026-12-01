@@ -22,11 +22,16 @@ type FoodLog = {
   prepared_portions: number; unsold_portions: number; discarded_portions: number; sold_out: boolean;
   was_offered: boolean | null;
 };
+type Anomaly = {
+  date: string; actual: number; expected: number; z_score: number;
+  direction: "spike" | "drop"; menu_item_id: string; menu_item_name: string;
+};
 type Planning = {
   method: string; updated_at: string; history_offered_days: number; upcoming_slot_days: string[];
   menu_items: { id: string; name: string }[]; forecasts: Forecast[]; logs: FoodLog[];
   review_total: number; review_records: { service_date: string; menu_item_id: string;
     menu_item_name: string; confirmed_portions: number }[];
+  anomalies: Anomaly[];
   measured: { logged_days: number; prepared_portions: number; unsold_portions: number;
     discarded_portions: number; sold_out_dish_days: number };
 };
@@ -124,6 +129,17 @@ export default function FoodPlanning() {
           <p className="text-xs font-medium text-slate-600">{label}</p><p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
         </div>)}
       </div>
+      {data.anomalies.length > 0 && <div className="rounded-2xl border border-fuchsia-200 bg-fuchsia-50/60 p-5">
+        <h3 className="font-bold text-slate-900">Unusual days worth a second look</h3>
+        <p className="mt-1 text-xs text-slate-600">Days in the last 30 where a dish's confirmed orders were far from what the days before it would suggest -- a planning flag, not a verdict. Compare against what you remember happening that day.</p>
+        <div className="mt-3 space-y-2">{data.anomalies.map(row => <div key={`${row.date}-${row.menu_item_id}`} className="flex items-center justify-between gap-3 rounded-xl border border-fuchsia-100 bg-white p-3 text-xs">
+          <div className="min-w-0"><strong className="text-slate-900">{row.menu_item_name}</strong><span className="ml-2 text-slate-500">{row.date}</span></div>
+          <div className="flex items-center gap-2 text-right">
+            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${row.direction === "spike" ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>{row.direction === "spike" ? "▲ spike" : "▼ drop"}</span>
+            <span className="text-slate-600">{row.actual} actual vs ~{row.expected} expected (z={row.z_score})</span>
+          </div>
+        </div>)}</div>
+      </div>}
       {data.review_total > 0 && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
         <h3 className="font-bold text-slate-900">Food records to review ({data.review_total})</h3>
         <p className="mt-1 text-xs text-slate-600">These dishes had a pickup day but no preparation record. Check whether each dish was actually offered; do not enter zero sales for an unavailable dish.</p>
@@ -174,7 +190,7 @@ export default function FoodPlanning() {
               </div>}
               <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-orange-700">Show the numbers behind this</summary>
                 <p className="mt-1 text-xs text-slate-500">{row.prediction_method === "trained_model" ? "Trained weekday/trend model" : "Weekday baseline"} · {row.already_booked} confirmed · {row.sample_days} comparable days{row.excluded_censored_days > 0 ? ` · ${row.excluded_censored_days} sold-out days excluded` : ""}{!row.availability_verified ? " · past dish availability unverified" : ""}</p>
-                {row.model_evaluation.sample_days < 42 ? <p className="text-xs text-slate-500">Model needs 42 verified, uncapped dish days; {row.model_evaluation.sample_days} available.</p> :
+                {row.model_evaluation.sample_days < 70 ? <p className="text-xs text-slate-500">Model needs 70 verified, uncapped dish days; {row.model_evaluation.sample_days} available.</p> :
                   <p className="text-xs text-slate-500">Later holdout: model error {row.model_evaluation.holdout_model_mae} vs baseline {row.model_evaluation.holdout_baseline_mae} portions across {row.model_evaluation.holdout_days} days.{!row.model_evaluation.selected ? " Baseline kept because it validated as well or better." : ""}</p>}
                 {row.prediction_method === "weekday_baseline" && row.validation.evaluated_days > 0 && <p className="text-xs text-slate-500">Baseline walk-forward error: {row.validation.mae} portions across {row.validation.evaluated_days} test days.</p>}
               </details>

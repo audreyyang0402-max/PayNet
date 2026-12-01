@@ -7,6 +7,7 @@ import { type Offer } from "@/lib/promotions";
 import { getMenuCustomizationPolicy, parseMenuDescription } from "@/lib/menu-customizations";
 
 type Food = {
+  id?: string;
   original_price?: number;
   promotion?: Offer | null;
   name: string;
@@ -16,6 +17,8 @@ type Food = {
   is_available: boolean;
 };
 
+type PairedItem = { menu_item_id: string; name: string; price: number; image_url: string | null };
+
 const SUGAR_LEVELS = ["Normal sugar", "Less sugar", "No sugar"];
 const ICE_LEVELS = ["Normal ice", "Less ice", "No ice"];
 
@@ -24,15 +27,20 @@ interface FoodDetailsDialogProps {
   merchant?: { name: string; location: string };
   onClose: () => void;
   onAdd: (specialInstructions: string) => void;
+  // Lets "Often ordered together" open that item's own details instead of
+  // being purely informational -- optional since not every caller has a
+  // lookup for an arbitrary item id on hand.
+  onSelectOther?: (itemId: string) => void;
 }
 
-export default function FoodDetailsDialog({ item, merchant, onClose, onAdd }: FoodDetailsDialogProps) {
+export default function FoodDetailsDialog({ item, merchant, onClose, onAdd, onSelectOther }: FoodDetailsDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [sugar, setSugar] = useState("Normal sugar");
   const [ice, setIce] = useState("Normal ice");
   const [note, setNote] = useState("");
   const [spice, setSpice] = useState(() => getMenuCustomizationPolicy(item.name, item.description).defaultSpice);
+  const [pairedItems, setPairedItems] = useState<PairedItem[]>([]);
 
   useEffect(() => {
     const node = dialog.current;
@@ -44,6 +52,18 @@ export default function FoodDetailsDialog({ item, merchant, onClose, onAdd }: Fo
       document.body.style.overflow = previous;
     };
   }, []);
+
+  // Market-basket analysis (support/confidence/lift over paid orders -- see
+  // backend/basket_analysis.py).
+  useEffect(() => {
+    if (!item.id) { setPairedItems([]); return; }
+    let cancelled = false;
+    fetch(`${BACKEND_URL}/recommendations/frequently-bought-together/${item.id}?limit=4`, { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : { pairs: [] }))
+      .then((result: { pairs: PairedItem[] }) => { if (!cancelled) setPairedItems(result.pairs || []); })
+      .catch(() => { if (!cancelled) setPairedItems([]); });
+    return () => { cancelled = true; };
+  }, [item.id]);
 
   const image = item.image_url?.startsWith("/") ? BACKEND_URL + item.image_url : item.image_url;
   const parsedDescription = parseMenuDescription(item.description);
@@ -129,6 +149,35 @@ export default function FoodDetailsDialog({ item, merchant, onClose, onAdd }: Fo
           <h3 className="text-xs font-semibold uppercase text-slate-500">Pickup location</h3>
           <p className="mt-1 text-sm">{merchant?.location || "Location not provided"}</p>
         </div>
+
+        {pairedItems.length > 0 && (
+          <div className="mt-4 border-t border-slate-100 pt-4">
+            <h3 className="text-xs font-semibold uppercase text-slate-500">Often ordered together</h3>
+            <p className="mt-1 text-[11px] text-slate-400">Based on what other students added to the same order -- not a guarantee.</p>
+            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+              {pairedItems.map((pair) => (
+                <button
+                  key={pair.menu_item_id}
+                  type="button"
+                  onClick={() => onSelectOther?.(pair.menu_item_id)}
+                  disabled={!onSelectOther}
+                  className="flex w-28 shrink-0 flex-col overflow-hidden rounded-xl border border-slate-200 text-left disabled:cursor-default enabled:hover:border-orange-300"
+                >
+                  {pair.image_url ? (
+                    <img src={pair.image_url.startsWith("/") ? BACKEND_URL + pair.image_url : pair.image_url} alt="" className="h-16 w-full object-cover" />
+                  ) : (
+                    <div className="flex h-16 w-full items-center justify-center bg-orange-50 text-lg">🍽️</div>
+                  )}
+                  <div className="p-1.5">
+                    <p className="truncate text-[11px] font-semibold text-slate-800">{pair.name}</p>
+                    <p className="text-[10px] text-slate-500">RM{pair.price.toFixed(2)}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="mt-5 flex items-center justify-between">
           <span className="text-sm text-slate-600">{item.is_available ? "Available" : "Sold out"}</span>
           <div className="text-lg"><OfferPrice item={item} /></div>

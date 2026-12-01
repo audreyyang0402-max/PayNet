@@ -5,9 +5,13 @@ import { BACKEND_URL } from "@/lib/backend-url";
 
 type DayDemand = { date: string; expected_portions: number; low: number; high: number; dish_count: number };
 type TrendRow = { merchant_name: string; menu_item_name: string; date: string; trend: "rising" | "falling"; expected: number; story: string };
+type AnomalyRow = {
+  merchant_name: string; menu_item_name: string; date: string; actual: number;
+  expected: number; z_score: number; direction: "spike" | "drop";
+};
 type Overview = {
   updated_at: string; method: string; merchants_included: number;
-  demand_by_day: DayDemand[]; trending_up: TrendRow[]; trending_down: TrendRow[];
+  demand_by_day: DayDemand[]; trending_up: TrendRow[]; trending_down: TrendRow[]; anomalies: AnomalyRow[];
   measured: { logged_days: number; prepared_portions: number; unsold_portions: number; discarded_portions: number; sold_out_dish_days: number };
 };
 
@@ -84,6 +88,19 @@ export default function CampusDemandOverview() {
             </li>)}
           </ul>}
         </div>
+      </div>
+      <div className="mt-6">
+        <h3 className="text-sm font-bold text-slate-900">🔎 Unusual days campus-wide</h3>
+        {data.anomalies.length === 0 ? <p className="mt-2 text-xs text-slate-500">Nothing flagged as unusual in the last 30 days.</p> : <ul className="mt-2 space-y-2">
+          {data.anomalies.map((row) => <li key={`${row.merchant_name}-${row.menu_item_name}-${row.date}`} className="flex items-center justify-between gap-3 rounded-xl border border-fuchsia-100 bg-fuchsia-50/60 p-3 text-xs">
+            <div className="min-w-0"><span className="font-semibold text-slate-900">{row.menu_item_name}</span> <span className="text-slate-500">· {row.merchant_name} · {row.date}</span></div>
+            <div className="flex items-center gap-2 text-right">
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${row.direction === "spike" ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>{row.direction === "spike" ? "▲ spike" : "▼ drop"}</span>
+              <span className="text-slate-600">{row.actual} actual vs ~{row.expected} expected (z={row.z_score})</span>
+            </div>
+          </li>)}
+        </ul>}
+        <p className="mt-2 text-xs text-slate-500">Each dish's own verified history compared to itself, day by day -- a planning flag worth checking against what actually happened, not a verdict.</p>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
         {([

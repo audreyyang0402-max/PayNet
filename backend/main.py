@@ -1365,6 +1365,7 @@ async def compute_food_planning(db: AsyncSession, merchant: Merchant) -> dict:
     can never quietly disagree."""
     from customer_analytics import MYT, PAID
     from demand_planning import forecast_portions, trained_forecast, walk_forward_validation
+    from anomaly_detection import detect_anomalies
 
     now_utc = datetime.now(timezone.utc)
     today = now_utc.astimezone(MYT).date()
@@ -1470,6 +1471,22 @@ async def compute_food_planning(db: AsyncSession, merchant: Merchant) -> dict:
         model_history[item.id] = [(day, sold.get((day, item.id), 0)) for day in history_days
                                   if day >= created_date and verified_offered(item.id, day)
                                   and uncensored(item.id, day)]
+
+    # A simple, explainable anomaly feed -- same verified history already
+    # built above, no extra queries. Deliberately a plain walk-forward z-score
+    # against each dish's own past (demand_planning.py's hand-rolled stats
+    # philosophy), not the trained model, so a flagged day is something a
+    # merchant can sanity-check themselves rather than a second black box.
+    recent_cutoff = today - timedelta(days=30)
+    anomalies = []
+    for item in items:
+        for anomaly in detect_anomalies(model_history[item.id]):
+            if date.fromisoformat(anomaly["date"]) < recent_cutoff:
+                continue
+            anomalies.append({**anomaly, "menu_item_id": str(item.id), "menu_item_name": item.name})
+    anomalies.sort(key=lambda row: abs(row["z_score"]), reverse=True)
+    anomalies = anomalies[:10]
+
     forecasts = []
     for service_date in future_days:
         for item in items:
@@ -1533,7 +1550,7 @@ async def compute_food_planning(db: AsyncSession, merchant: Merchant) -> dict:
             "method": "Same-weekday baseline across 8 weeks; a regularized weekday/trend model replaces it only after enough verified history and better chronological validation. Ranges are planning bands, not probability intervals.",
             "history_offered_days": len(history_days), "upcoming_slot_days": [day.isoformat() for day in future_days],
             "menu_items": [{"id": str(item.id), "name": item.name} for item in items],
-            "forecasts": forecasts, "logs": logs,
+            "forecasts": forecasts, "logs": logs, "anomalies": anomalies,
             "review_total": len(review_rows), "review_records": review_rows[:30],
             "measured": {"logged_days": len({log.service_date for log, _ in log_rows}),
                          "prepared_portions": sum(log.prepared_portions for log, _ in log_rows),
@@ -1564,6 +1581,7 @@ async def build_campus_overview(db: AsyncSession) -> dict:
 
     demand_by_day: dict[str, dict] = {}
     trend_rows: list[dict] = []
+    anomaly_rows: list[dict] = []
     campus_measured = {"logged_days": 0, "prepared_portions": 0, "unsold_portions": 0,
                        "discarded_portions": 0, "sold_out_dish_days": 0}
     merchants_included = 0
@@ -1577,6 +1595,8 @@ async def build_campus_overview(db: AsyncSession) -> dict:
         merchants_included += 1
         for key in campus_measured:
             campus_measured[key] += planning["measured"][key]
+        for anomaly in planning["anomalies"]:
+            anomaly_rows.append({**anomaly, "merchant_name": merchant.name})
         for row in planning["forecasts"]:
             if row["expected"] is None:
                 continue
@@ -1595,11 +1615,13 @@ async def build_campus_overview(db: AsyncSession) -> dict:
     for row in demand_by_day_list:
         row["expected_portions"] = round(row["expected_portions"], 1)
     trend_rows.sort(key=lambda row: row["expected"], reverse=True)
+    anomaly_rows.sort(key=lambda row: abs(row["z_score"]), reverse=True)
 
     return {"updated_at": datetime.now(timezone.utc).isoformat(), "timezone": "Asia/Kuala_Lumpur",
             "method": "Sums the same per-merchant weekday-baseline / trend-model forecasts merchants see on their own planning page -- no separate campus-level model.",
             "merchants_included": merchants_included,
             "demand_by_day": demand_by_day_list,
+            "anomalies": anomaly_rows[:15],
             "trending_up": [row for row in trend_rows if row["trend"] == "rising"][:10],
             "trending_down": [row for row in trend_rows if row["trend"] == "falling"][:10],
             "measured": campus_measured}
@@ -1643,6 +1665,37 @@ async def get_customer_segments(db: AsyncSession = Depends(get_db), current_user
                     "last_order": last_order.astimezone(MYT).date(),
                     "orders": int(row.orders), "spent": float(row.spent)})
     return segment_customers(rows, today)
+
+
+@app.get("/recommendations/frequently-bought-together/{item_id}")
+async def get_frequently_bought_together(item_id: UUID, limit: int = 4, db: AsyncSession = Depends(get_db)):
+    """Market-basket analysis (support/confidence/lift) over the last 180 days
+    of paid orders -- see basket_analysis.py. A third distinct ML technique
+    (association rules) alongside the regression behind food-demand
+    forecasting and the clustering behind customer segmentation.
+    """
+    from customer_analytics import PAID
+    from basket_analysis import pair_statistics
+    since = datetime.now(timezone.utc) - timedelta(days=180)
+    rows = (await db.execute(
+        select(OrderItem.order_id, OrderItem.menu_item_id)
+        .join(Order, Order.id == OrderItem.order_id)
+        .where(Order.status.in_(PAID), Order.created_at >= since)
+    )).all()
+    result = pair_statistics([(row.order_id, row.menu_item_id) for row in rows], item_id, limit=limit)
+    if result["pairs"]:
+        ids = [UUID(pair["menu_item_id"]) for pair in result["pairs"]]
+        items = (await db.execute(select(MenuItem).where(MenuItem.id.in_(ids), MenuItem.is_available == True))).scalars().all()
+        by_id = {item.id: item for item in items}
+        enriched = []
+        for pair in result["pairs"]:
+            item = by_id.get(UUID(pair["menu_item_id"]))
+            if not item:
+                continue  # sold out or removed since -- drop rather than suggest a dead item
+            enriched.append({**pair, "name": item.name, "price": float(item.price),
+                             "image_url": item.image_url, "merchant_id": str(item.merchant_id)})
+        result["pairs"] = enriched
+    return result
 
 
 @app.post("/assistant/ask")
