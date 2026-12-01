@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import BackLink from "@/components/BackLink";
 import CustomerRefundPanel, { RefundCase } from "@/components/CustomerRefundPanel";
+import ConversationThread from "@/components/ConversationThread";
 
 interface OrderDetail {
   id: string;
@@ -90,6 +91,30 @@ export default function OrderReceiptPage() {
   const receiptRef = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState<"image" | "pdf" | null>(null);
   const [exportError, setExportError] = useState("");
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [showMessages, setShowMessages] = useState(false);
+  const [openingChat, setOpeningChat] = useState(false);
+  const [chatError, setChatError] = useState("");
+
+  async function openStallChat() {
+    if (!orderId) return;
+    setOpeningChat(true);
+    setChatError("");
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`${BACKEND_URL}/conversations/order/${orderId}`, {
+        method: "POST", headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error("Could not open a conversation for this order.");
+      const result = await response.json();
+      setConversationId(result.conversation.id);
+      setShowMessages(true);
+    } catch (cause) {
+      setChatError(cause instanceof Error ? cause.message : "Could not open a conversation for this order.");
+    } finally {
+      setOpeningChat(false);
+    }
+  }
 
   useEffect(() => {
     let stopped = false;
@@ -203,6 +228,22 @@ export default function OrderReceiptPage() {
 
         {data && (
           <div className="space-y-5">
+
+            {/* Message the stall about this order */}
+            <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4">
+              {!showMessages ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-sky-800">Have a question about this order? Message the stall directly.</p>
+                  <button type="button" onClick={openStallChat} disabled={openingChat}
+                    className="rounded-xl bg-sky-700 px-4 py-2 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-50">
+                    {openingChat ? "Opening…" : "Message the stall"}
+                  </button>
+                </div>
+              ) : conversationId && (
+                <ConversationThread conversationId={conversationId} viewerRole="customer" />
+              )}
+              {chatError && <p role="alert" className="mt-2 text-xs text-red-600">{chatError}</p>}
+            </div>
 
             {/* Save/export receipt */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 flex flex-col sm:flex-row sm:items-center gap-3">

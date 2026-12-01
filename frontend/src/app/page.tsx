@@ -590,6 +590,7 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <Link href="/events" className="rounded-xl bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800">Events</Link>
             <Link href="/about" className="rounded-xl bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">About us</Link>
+            {signedIn && <Link href="/messages" className="rounded-xl bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-800">Messages</Link>}
             <button
               type="button"
               onClick={() => setIsMobileCartOpen(true)}

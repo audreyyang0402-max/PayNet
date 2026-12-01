@@ -198,4 +198,34 @@ STARTUP_MIGRATIONS = [
     """,
     "CREATE INDEX IF NOT EXISTS admin_audit_logs_created_idx ON admin_audit_logs (created_at DESC)",
     "CREATE INDEX IF NOT EXISTS admin_audit_logs_target_idx ON admin_audit_logs (target_type, target_id)",
+    """
+        CREATE TABLE IF NOT EXISTS conversations (
+            id UUID PRIMARY KEY,
+            kind VARCHAR NOT NULL,
+            customer_id UUID REFERENCES users(id),
+            merchant_id UUID REFERENCES merchants(id),
+            order_id UUID REFERENCES orders(id),
+            status VARCHAR NOT NULL DEFAULT 'open',
+            flag_reason TEXT,
+            flagged_by_admin_id UUID REFERENCES users(id) ON DELETE SET NULL,
+            flagged_at TIMESTAMPTZ,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            last_message_at TIMESTAMPTZ
+        )
+    """,
+    # One thread per order, shared by that order's customer and merchant.
+    "CREATE UNIQUE INDEX IF NOT EXISTS conversations_order_unique ON conversations (order_id) WHERE kind = 'customer_merchant'",
+    "CREATE INDEX IF NOT EXISTS conversations_customer_idx ON conversations (customer_id, last_message_at DESC NULLS LAST)",
+    "CREATE INDEX IF NOT EXISTS conversations_merchant_idx ON conversations (merchant_id, last_message_at DESC NULLS LAST)",
+    """
+        CREATE TABLE IF NOT EXISTS conversation_messages (
+            id UUID PRIMARY KEY,
+            conversation_id UUID NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+            sender_id UUID NOT NULL REFERENCES users(id),
+            sender_role VARCHAR NOT NULL,
+            body TEXT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    """,
+    "CREATE INDEX IF NOT EXISTS conversation_messages_conversation_idx ON conversation_messages (conversation_id, created_at)",
 ]

@@ -15,6 +15,7 @@ import DeleteAccountButton from "@/components/DeleteAccountButton";
 import ChangePasswordButton from "@/components/ChangePasswordButton";
 import RefundManagement from "@/components/RefundManagement";
 import FoodPlanning from "@/components/FoodPlanning";
+import MerchantMessages from "@/components/MerchantMessages";
 import { signOut } from "@/lib/sign-out";
 
 const MerchantMenuManager = dynamic(
@@ -24,7 +25,7 @@ const MerchantMenuManager = dynamic(
 const SurplusOfferManager = dynamic(() => import("@/components/SurplusOfferManager"));
 const MerchantPickupSlots = dynamic(() => import("@/components/MerchantPickupSlots"));
 
-type Tab = "analytics" | "planning" | "profile" | "orders" | "refunds" | "menu" | "slots";
+type Tab = "analytics" | "planning" | "profile" | "orders" | "refunds" | "menu" | "slots" | "messages";
 
 const TAB_LABELS: Record<Tab, string> = {
   analytics: "Overview",
@@ -34,6 +35,7 @@ const TAB_LABELS: Record<Tab, string> = {
   refunds: "Refunds",
   menu: "Menu",
   slots: "Pickup Slots",
+  messages: "Messages",
 };
 
 // Small pill buttons, not full-width blocks -- on a phone, three stacked
@@ -403,7 +405,7 @@ export default function MerchantDashboard() {
           </div>
 
           <nav aria-label="Merchant portal" className="grid grid-cols-2 gap-2 border-t border-stone-100 p-3 text-center sm:flex sm:flex-wrap sm:justify-center sm:p-4">
-            {(["analytics", "profile", "menu", "orders", "slots", "planning", "refunds"] as Tab[]).map(t => (
+            {(["analytics", "profile", "menu", "orders", "slots", "planning", "refunds", "messages"] as Tab[]).map(t => (
               <button
                 key={t}
                 aria-pressed={tab === t}
@@ -471,6 +473,7 @@ export default function MerchantDashboard() {
         {tab === "analytics" && <AnalyticsDashboard audience="merchant" embedded />}
         {tab === "planning" && <FoodPlanning />}
         {tab === "refunds" && <RefundManagement audience="merchant" embedded />}
+        {tab === "messages" && <MerchantMessages orders={orders} />}
         {tab === "menu" && <div className="space-y-5">
           <MerchantMenuManager embedded />
           {merchant?.id && <details onToggle={event => setShowDeals(event.currentTarget.open)} className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm">

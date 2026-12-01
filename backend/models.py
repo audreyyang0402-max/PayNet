@@ -288,6 +288,47 @@ class AdminAuditLog(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class Conversation(Base):
+    """A messaging thread. Two kinds, deliberately not a free "message anyone"
+    system (see messaging.py for the rules this protects):
+
+    - "customer_merchant": always anchored to one real order between that
+      customer and that merchant (order_id set). Never created without one,
+      so a merchant can't browse and cold-message an arbitrary customer.
+    - "support": a customer or merchant's shared "talk to admin" inbox. Any
+      admin can read and reply; it isn't tied to one specific admin account.
+
+    Admin never becomes a third participant in a "customer_merchant" thread --
+    it only gets read access plus the ability to flag/close one (status),
+    which is enough for oversight without admin pretending to be a party to
+    someone else's conversation.
+    """
+    __tablename__ = "conversations"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    kind = Column(String, nullable=False)  # "customer_merchant" | "support"
+    customer_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    merchant_id = Column(UUID(as_uuid=True), ForeignKey("merchants.id"), nullable=True)
+    order_id = Column(UUID(as_uuid=True), ForeignKey("orders.id"), nullable=True)
+    status = Column(String, nullable=False, default="open", server_default="open")  # open | closed
+    flag_reason = Column(Text, nullable=True)  # set when an admin closes this for misuse
+    flagged_by_admin_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    flagged_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    last_message_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class ConversationMessage(Base):
+    __tablename__ = "conversation_messages"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    conversation_id = Column(UUID(as_uuid=True), ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False)
+    sender_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    sender_role = Column(String, nullable=False)  # customer | merchant | admin
+    body = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
 class SDGMetric(Base):
     __tablename__ = "sdg_metrics"
 

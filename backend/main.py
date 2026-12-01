@@ -36,8 +36,9 @@ from PIL import Image, ImageOps
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from database import engine, get_db
-from models import Base, User, Merchant, MenuItem, DailyFoodLog, DailyItemStock, SurplusOffer, PickupSlot, Order, OrderItem, Event, EventMerchant, RefundRequest, RefundAuditEvent, AdminAuditLog, Promotion
+from models import Base, User, Merchant, MenuItem, DailyFoodLog, DailyItemStock, SurplusOffer, PickupSlot, Order, OrderItem, Event, EventMerchant, RefundRequest, RefundAuditEvent, AdminAuditLog, Promotion, Conversation, ConversationMessage
 from admin_audit import log_admin_action, is_super_admin
+import messaging
 from promotions import router as promotions_router, MIGRATIONS as PROMOTION_MIGRATIONS, active_promotions, public_offer, discounted_price, money
 
 from auth import hash_password, verify_password, create_access_token, get_current_user, get_current_user_optional, DELETED_EMAIL_DOMAIN, validate_password, password_stamp
@@ -589,6 +590,15 @@ class DailyStockInput(BaseModel):
 
 class AssistantQuestion(BaseModel):
     message: str = Field(min_length=1, max_length=300)
+
+
+class ConversationMessageInput(BaseModel):
+    message: str = Field(min_length=1, max_length=messaging.MAX_MESSAGE_LENGTH)
+
+
+class ConversationStatusInput(BaseModel):
+    status: Literal["open", "closed"]
+    reason: Optional[str] = Field(default=None, max_length=300)
 
 
 class SurplusOfferCreate(BaseModel):
@@ -1710,6 +1720,141 @@ async def ask_assistant(payload: AssistantQuestion, db: AsyncSession = Depends(g
     """
     from assistant import answer
     return await answer(db, current_user, payload.message.strip())
+
+
+async def _merchant_for(db: AsyncSession, user: User) -> Optional[Merchant]:
+    """Like require_own_merchant, but returns None instead of raising -- for
+    endpoints where the caller could be a customer, merchant or admin and the
+    merchant lookup is just one input to a permission check, not the whole
+    point of the request."""
+    if user.role != "merchant":
+        return None
+    result = await db.execute(select(Merchant).where(Merchant.user_id == user.id, Merchant.is_deleted.is_(False)))
+    return result.scalars().first()
+
+
+@app.post("/conversations/order/{order_id}")
+async def open_order_conversation(order_id: UUID, db: AsyncSession = Depends(get_db),
+                                  current_user: User = Depends(get_current_user)):
+    """Opens (or returns the existing) thread for one order, shared by that
+    order's customer and merchant. Always anchored to a real order either
+    side already has a stake in -- never a way to pick an arbitrary customer
+    or merchant to message."""
+    order = (await db.execute(select(Order).where(Order.id == order_id))).scalars().first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    own_merchant = await _merchant_for(db, current_user)
+    allowed = order.customer_id == current_user.id or (own_merchant and own_merchant.id == order.merchant_id)
+    if not allowed:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    conversation = await messaging.get_or_create_order_conversation(db, order)
+    await db.commit()
+    await db.refresh(conversation)
+    messages = await messaging.list_messages(db, conversation)
+    merchant = await db.get(Merchant, conversation.merchant_id)
+    return {"conversation": messaging._conversation_dict(
+        conversation, customer_name=current_user.name if order.customer_id == current_user.id else None,
+        merchant_name=merchant.name if merchant else None, order_number=order.order_number), "messages": messages}
+
+
+@app.post("/conversations/support")
+async def open_support_conversation(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Opens (or returns) this account's own 'talk to admin' thread. Always
+    available, regardless of any specific order -- a general problem/question
+    channel for a customer or merchant."""
+    if current_user.role not in ("customer", "merchant"):
+        raise HTTPException(status_code=403, detail="Sign in as a customer or merchant to contact support this way.")
+    merchant = await _merchant_for(db, current_user) if current_user.role == "merchant" else None
+    if current_user.role == "merchant" and not merchant:
+        raise HTTPException(status_code=404, detail="No merchant profile found for this account.")
+    conversation = await messaging.get_or_create_support_conversation(db, current_user, current_user.role, merchant)
+    await db.commit()
+    await db.refresh(conversation)
+    messages = await messaging.list_messages(db, conversation)
+    return {"conversation": messaging._conversation_dict(
+        conversation, customer_name=current_user.name if current_user.role == "customer" else None,
+        merchant_name=merchant.name if merchant else None, order_number=None), "messages": messages}
+
+
+@app.get("/conversations")
+async def list_my_conversations(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Every thread this account is a party to -- order threads plus its own
+    support thread. Not for admin: see /admin/conversations for oversight."""
+    if current_user.role == "customer":
+        return await messaging.list_for_customer(db, current_user)
+    if current_user.role == "merchant":
+        merchant = await require_own_merchant(db, current_user)
+        return await messaging.list_for_merchant(db, merchant)
+    raise HTTPException(status_code=403, detail="Sign in as a customer or merchant to view your conversations.")
+
+
+@app.get("/conversations/{conversation_id}/messages")
+async def get_conversation_messages(conversation_id: UUID, db: AsyncSession = Depends(get_db),
+                                    current_user: User = Depends(get_current_user)):
+    conversation = await messaging.get_conversation(db, conversation_id)
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    own_merchant = await _merchant_for(db, current_user)
+    role = messaging.participant_role(conversation, current_user, own_merchant)
+    if role is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    messages = await messaging.list_messages(db, conversation)
+    customer_name = (await db.get(User, conversation.customer_id)).name if conversation.customer_id else None
+    merchant_obj = await db.get(Merchant, conversation.merchant_id) if conversation.merchant_id else None
+    order_number = None
+    if conversation.order_id:
+        order = await db.get(Order, conversation.order_id)
+        order_number = order.order_number if order else None
+    return {"conversation": messaging._conversation_dict(
+        conversation, customer_name=customer_name, merchant_name=merchant_obj.name if merchant_obj else None,
+        order_number=order_number), "messages": messages, "viewer_role": role, "can_reply": messaging.can_post(conversation, role)}
+
+
+@app.post("/conversations/{conversation_id}/messages")
+async def send_conversation_message(conversation_id: UUID, payload: ConversationMessageInput,
+                                    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    conversation = await messaging.get_conversation(db, conversation_id)
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    own_merchant = await _merchant_for(db, current_user)
+    role = messaging.participant_role(conversation, current_user, own_merchant)
+    if role is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    if not messaging.can_post(conversation, role):
+        detail = "This conversation was closed by an admin." if conversation.status == "closed" else "You can't send messages in this conversation."
+        raise HTTPException(status_code=403, detail=detail)
+    message = await messaging.post_message(db, conversation, current_user, role, payload.message)
+    await db.commit()
+    return messaging._message_dict(message)
+
+
+@app.get("/admin/conversations")
+async def admin_list_conversations(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """Read-only oversight of every conversation on the platform -- admin
+    never posts into a customer<->merchant thread (see messaging.py)."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin privileges required.")
+    return await messaging.list_for_admin(db)
+
+
+@app.post("/admin/conversations/{conversation_id}/status")
+async def admin_set_conversation_status(conversation_id: UUID, payload: ConversationStatusInput,
+                                        current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """Flag/close a conversation that's being misused, or reopen one. Admin
+    still never posts a message into it -- this is the extent of oversight."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin privileges required.")
+    conversation = await messaging.get_conversation(db, conversation_id)
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    await messaging.set_conversation_status(db, conversation, payload.status, current_user, payload.reason)
+    await log_admin_action(
+        db, current_user, action="conversation.status", target_type="conversation", target_id=conversation.id,
+        summary=f"{'Closed' if payload.status == 'closed' else 'Reopened'} a conversation" + (f": {payload.reason}" if payload.reason else ""),
+        details={"status": payload.status, "reason": payload.reason},
+    )
+    await db.commit()
+    return {"id": str(conversation.id), "status": conversation.status, "flag_reason": conversation.flag_reason}
 
 
 @app.put("/merchants/me/food-planning/{menu_item_id}")
