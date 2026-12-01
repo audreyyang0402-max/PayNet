@@ -1451,7 +1451,10 @@ async def compute_food_planning(db: AsyncSession, merchant: Merchant) -> dict:
             parts.append("Demand for this dish has been trending down over recent weeks.")
         if method == "trained_model":
             parts.append(f"A weekday/trend model is used here -- it validated more accurately than a plain weekday average ({model['holdout_model_mae']} vs {model['holdout_baseline_mae']} portions of error on held-out days).")
-        elif model["sample_days"] >= 42:
+        elif model["sample_days"] >= 70:
+            # Matches demand_planning.trained_forecast's own minimum (see its
+            # comment there for why it's 70, not 42) -- below that the model
+            # isn't attempted at all, so saying it was "tried" would be wrong.
             parts.append("A trend model was tried but a plain weekday average was just as accurate, so that's what's used.")
         if excluded_censored_days:
             parts.append(f"{excluded_censored_days} sold-out day(s) were left out so they don't understate demand.")

@@ -113,7 +113,15 @@ def trained_forecast(observations: list[tuple[date, int]], target: date,
               "validation_days": 0, "holdout_days": 0,
               "validation_baseline_mae": None, "validation_model_mae": None,
               "holdout_baseline_mae": None, "holdout_model_mae": None}
-    if len(ordered) < 42:
+    # Raised from 6 weeks to 10: switching the weekly feature from a 2-parameter
+    # sin/cos curve to 6 day-of-week dummies (8 parameters total) made the
+    # model noticeably more prone to fitting noise on a small sample -- a
+    # simulation of pure random demand with no real pattern got "selected"
+    # ~20% of the time at 6 weeks of history, which is too eager for a
+    # candidate that's supposed to only win on a genuine, validated signal.
+    # At 10 weeks that drops to roughly 8% while real weekday+trend patterns
+    # are still reliably caught (~90%+ in the same simulation).
+    if len(ordered) < 70:
         return result
     holdout_size = max(6, len(ordered) // 7)
     validation_size = max(6, len(ordered) // 7)
