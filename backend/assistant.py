@@ -48,6 +48,7 @@ MENUS = {
 }
 
 THANKS_PATTERN = re.compile(r"\b(thanks|thank you|thx|cheers|appreciate it)\b", re.IGNORECASE)
+WHOAMI_PATTERN = re.compile(r"\b(my name|who am i)\b", re.IGNORECASE)
 DIETARY_WORDS = ["halal", "vegetarian", "vegan", "gluten-free", "gluten free"]
 
 
@@ -262,6 +263,16 @@ async def answer(db: AsyncSession, user: Optional[User], message: str) -> dict:
 
     if THANKS_PATTERN.search(message):
         return _thanks()
+
+    # Handled directly from `user`, not the effective_role fallback used
+    # below -- this is the one place a guest genuinely gets a different
+    # answer than a signed-in customer (there's nothing to personalize for
+    # a guest), so it doubles as a quick way to see whether a sign-in is
+    # actually being recognized server-side.
+    if WHOAMI_PATTERN.search(message):
+        if user:
+            return {"reply": f"You're signed in as {user.name}.", "action": None}
+        return {"reply": "You're not signed in right now.", "action": {"type": "link", "href": "/login", "label": "Sign in"}}
 
     matched = next((intent for rule_role, pattern, intent in RULES
                     if rule_role == effective_role and pattern.search(message)), None)
