@@ -117,7 +117,7 @@ export default function RecommendationWidget({ items, merchants, onViewItem, loa
 
   return <section className="overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-sm">
     <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between gap-4 bg-gradient-to-r from-orange-600 to-amber-500 px-5 py-5 text-left text-white sm:px-6">
-      <span><span className="block text-lg font-bold">Recommended For You</span><span className="mt-1 block text-sm text-orange-50">Find your next meal, your way</span></span>
+      <span><span className="block text-lg font-bold">Recommended For You</span></span>
       <span className="rounded-xl border border-white/30 bg-white/20 px-4 py-2 text-sm font-bold">{open ? "Close ▲" : "Explore ▼"}</span>
     </button>
     {open && <div className="space-y-4 p-4 sm:p-6">
