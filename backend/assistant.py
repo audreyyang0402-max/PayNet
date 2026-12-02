@@ -76,6 +76,57 @@ def _faq(key: str) -> dict:
     return {"reply": FAQ[key], "action": None}
 
 
+def _menu_filters(message: str) -> tuple[Optional[float], bool, list[str]]:
+    """Extract explicit constraints before broad recommendation keywords."""
+    match = re.search(r"\b(under|below|less than|up to|at most|budget(?: of)?)\s*(?:rm\s*)?(\d+(?:\.\d{1,2})?)\b", message)
+    budget = float(match[2]) if match else None
+    inclusive = bool(match and match[1] in ("up to", "at most", "budget", "budget of"))
+    if budget is None:
+        match = re.search(r"\brm\s*(\d+(?:\.\d{1,2})?)\b", message)
+        if match:
+            budget, inclusive = float(match[1]), True
+    dietary = [word for word in ("halal", "vegetarian", "vegan", "gluten-free")
+               if re.search(r"\b" + word.replace("-", "[ -]?") + r"\b", message)]
+    return budget, inclusive, dietary
+
+
+async def _customer_search(db: AsyncSession, message: str) -> dict:
+    budget, inclusive, dietary = _menu_filters(message)
+    if budget is None and re.search(r"\b(cheap|affordable|budget|value)\b", message):
+        budget = 10
+    # Match actual menu words, rather than guessing dishes or dietary suitability.
+    stop = set("i im i'm am want need looking for find show me some a an the any have do you can could please recommend food meal meals something to eat under below less than up at most budget of rm cheap affordable value halal vegetarian vegan gluten free and or with options dishes thanks thank".split())
+    terms = [word for word in re.findall(r"[a-z]+", message)
+             if word not in stop and word not in ("what", "whats", "is", "there", "get", "buy")]
+    rows = (await db.execute(
+        select(MenuItem, Merchant.name).join(Merchant, Merchant.id == MenuItem.merchant_id)
+        .where(MenuItem.is_available == True, Merchant.is_active == True,
+               Merchant.is_deleted.is_(False))
+    )).all()
+    matches = []
+    for item, merchant in rows:
+        price = float(item.price)
+        if budget is not None and (price > budget if inclusive else price >= budget):
+            continue
+        tag = re.search(r"\[Dietary:\s*([^\]]+)\]", item.description or "", re.IGNORECASE)
+        labels = {x.strip().lower().replace(" ", "-") for x in tag[1].split(",")} if tag else set()
+        if any(word not in labels for word in dietary):
+            continue
+        searchable = f"{item.name} {merchant} {item.description or ''}".lower()
+        if terms and not all(re.search(r"\b" + re.escape(term) + r"\b", searchable) for term in terms):
+            continue
+        if not terms and budget is not None and _is_beverage(item):
+            continue
+        matches.append((price, item.name, merchant))
+    if not matches:
+        return {"reply": "I couldn't find an available menu item matching all those requirements. Try a different dish, a higher budget, or browse the menus. Dietary searches use merchant labels only.",
+                "action": {"type": "link", "href": "/", "label": "Browse menus"}}
+    listed = "\n".join(f"• {name} — RM{price:.2f} ({merchant})" for price, name, merchant in sorted(matches)[:5])
+    note = "\nDietary labels are supplied by merchants; confirm ingredients and allergens with the stall." if dietary else ""
+    return {"reply": f"Available menu matches, lowest price first:\n{listed}{note}",
+            "action": {"type": "link", "href": "/", "label": "Browse menus"}}
+
+
 async def _customer_popular(db: AsyncSession) -> dict:
     quantity = func.sum(OrderItem.quantity)
     rows = (await db.execute(
@@ -273,7 +324,8 @@ async def answer(db: AsyncSession, user: Optional[User], message: str) -> dict:
     # only the sign-in-required ones (order status) check the role themselves.
     effective_role = role if role != "guest" else "customer"
 
-    if THANKS_PATTERN.search(message):
+    message = message.lower().replace("’", "'").strip()
+    if re.fullmatch(r"(?:thanks|thank you|thx|cheers|appreciate it)[!. ]*", message):
         return _thanks()
 
     # Handled directly from `user`, not the effective_role fallback used
@@ -289,8 +341,16 @@ async def answer(db: AsyncSession, user: Optional[User], message: str) -> dict:
     matched = next((intent for rule_role, pattern, intent in RULES
                     if rule_role == effective_role and pattern.search(message)), None)
 
+    if effective_role == "customer" and matched not in ("order_status", "faq_pickup", "faq_payment", "faq_refund"):
+        budget, _, dietary = _menu_filters(message)
+        if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me)\b", message):
+            return await _customer_search(db, message)
+
     if matched is None:
-        return _greeting(role)
+        if re.fullmatch(r"(?:hi|hello|hey|help|hi there|hello there)[!. ]*", message):
+            return _greeting(role)
+        return {"reply": "I couldn't match that question yet. Try naming a dish and budget, such as 'find chicken under RM10', or choose a topic below. I can check menu data and explain ordering, but I can't place orders or change your account.",
+                "action": None, "suggestions": SUGGESTIONS.get(role, SUGGESTIONS["guest"])}
     if matched == "order_status":
         return await _customer_order_status(db, user)
     if matched == "popular":
