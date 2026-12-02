@@ -124,8 +124,12 @@ async def _customer_search(db: AsyncSession, message: str) -> dict:
         budget = 10
     # Match actual menu words, rather than guessing dishes or dietary suitability.
     stop = set("i im i'm am want need looking for find show me some a an the any have do you can could please recommend food meal meals something to eat under below less than up at most budget of rm cheap affordable value halal vegetarian vegan gluten free and or with options dishes thanks thank what about how only also instead today now right available lah bro hungry ringgit".split())
+    ranking_words = {"cheapest", "expensive", "highest", "lowest", "priced", "price", "cost", "costliest", "which", "s"}
     terms = [word for word in re.findall(r"[a-z]+", message)
              if word not in stop and word not in ("what", "whats", "is", "there", "get", "buy")]
+    terms = [word for word in terms if word not in ranking_words]
+    expensive = bool(re.search(r"\b(expensive|costliest|highest)\b", message))
+    ranking = expensive or bool(re.search(r"\b(cheapest|lowest)\b", message))
     if re.search(r"\b(without|except|exclude|no|not)\b", message):
         return {"reply": "I can't reliably apply ingredient exclusions yet. Please check ingredients with the merchant. For dietary searches, you can ask for merchant-tagged vegan, vegetarian, halal or gluten-free options.", "action": None}
     if "or" in message.split():
@@ -147,18 +151,42 @@ async def _customer_search(db: AsyncSession, message: str) -> dict:
         searchable = f"{item.name} {merchant} {item.description or ''}".lower()
         if terms and not all(re.search(r"\b" + re.escape(term) + r"\b", searchable) for term in terms):
             continue
-        if not terms and budget is not None and _is_beverage(item):
+        if not terms and (budget is not None or ranking) and _is_beverage(item):
             continue
         matches.append((price, item.name, merchant))
     if not matches:
         return {"reply": "I couldn't find an available menu item matching all those requirements. Try a different dish, a higher budget, or browse the menus. Dietary searches use merchant labels only.",
                 "action": {"type": "link", "href": "/", "label": "Browse menus"},
                 "search_context": message, "suggestions": ["What about up to RM15?", "How does pickup work?"]}
-    listed = "\n".join(f"• {name} — RM{price:.2f} ({merchant})" for price, name, merchant in sorted(matches)[:5])
+    ordered = sorted(matches, key=lambda row: (-row[0] if expensive else row[0], row[1], row[2]))
+    listed = "\n".join(f"• {name} — RM{price:.2f} ({merchant})" for price, name, merchant in ordered[:5])
     note = "\nDietary labels are supplied by merchants; confirm ingredients and allergens with the stall." if dietary else ""
-    return {"reply": f"Available menu matches, lowest price first:\n{listed}{note}",
+    direction = "highest" if expensive else "lowest"
+    return {"reply": f"Available menu matches, {direction} listed price first (before discounts or add-ons):\n{listed}{note}",
             "action": {"type": "link", "href": "/", "label": "Browse menus"},
             "search_context": message, "suggestions": ["Only vegetarian", "What about under RM8?", "How does pickup work?"]}
+
+
+async def _personal_totals(db: AsyncSession, user: Optional[User], spending: bool) -> dict:
+    if not user or user.role != "customer":
+        return {"reply": "Sign in as a customer to view your own spending and order totals.",
+                "action": {"type": "link", "href": "/login", "label": "Sign in"}}
+    from customer_analytics import MYT, PAID
+    now = datetime.now(timezone.utc)
+    query = select(func.count(Order.id)).where(Order.customer_id == user.id, Order.created_at <= now)
+    if spending:
+        start = now.astimezone(MYT).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        query = select(func.coalesce(func.sum(Order.total_price), 0)).where(
+            Order.customer_id == user.id, Order.status.in_(PAID),
+            Order.created_at >= start, Order.created_at <= now)
+        amount = (await db.execute(query)).scalar_one()
+        reply = (f"Your confirmed order spending for {start.strftime('%B %Y')} so far is RM{amount:.2f} "
+                 "(Malaysia time, based on order creation date). This counts preparing, ready and completed orders; "
+                 "pending, cancelled and rejected orders are excluded. This is platform order spending, not a bank balance or net refund statement.")
+    else:
+        count = (await db.execute(query)).scalar_one()
+        reply = f"You have placed {count} orders in total on this account, including pending, cancelled and rejected orders. This counts orders, not individual dishes."
+    return {"reply": reply, "action": {"type": "link", "href": "/profile#spending-tracker" if spending else "/orders", "label": "View spending" if spending else "View orders"}}
 
 
 async def _customer_popular(db: AsyncSession) -> dict:
@@ -359,6 +387,12 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
     effective_role = role if role != "guest" else "customer"
 
     message = message.lower().replace("’", "'").strip()
+    if re.search(r"\b(spend|spent|spending)\b", message) and re.search(r"\bthis month\b", message):
+        return await _personal_totals(db, user, spending=True)
+    if re.search(r"\borders?\b", message) and re.search(r"\b(how many|total|number of)\b", message) and re.search(r"\b(my|i|me)\b", message):
+        if re.search(r"\b(today|month|week|year|completed)\b", message):
+            return {"reply": "I can currently count all orders placed on your account across all time. Ask 'how many orders have I made?' or open your orders to review a specific period or status.", "action": {"type": "link", "href": "/orders", "label": "View orders"}}
+        return await _personal_totals(db, user, spending=False)
     help_reply = _campus_help(message)
     if help_reply:
         return help_reply
@@ -384,7 +418,7 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
 
     if effective_role == "customer" and matched not in ("order_status", "faq_pickup", "faq_payment", "faq_refund"):
         budget, _, dietary = _menu_filters(message)
-        if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me|hungry)\b", message):
+        if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me|hungry|cheapest|expensive|costliest|highest|lowest)\b", message):
             return await _customer_search(db, message)
 
     if matched is None:

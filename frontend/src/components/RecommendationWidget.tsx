@@ -33,7 +33,7 @@ export default function RecommendationWidget({ items, merchants, onViewItem, loa
   const [popular, setPopular] = useState<{ id: string; quantity: number }[]>([]);
   const [pickupIds, setPickupIds] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const [loadingRanks, setLoadingRanks] = useState(true);
+  const [, setLoadingRanks] = useState(true);
   const [retry, setRetry] = useState(0);
   const [clock, setClock] = useState(() => Date.now());
   const [showFilters, setShowFilters] = useState(false);
@@ -142,14 +142,8 @@ export default function RecommendationWidget({ items, merchants, onViewItem, loa
           </button>)}
         </div>
       </>}
+      {loading && <p role="status" className="text-sm font-semibold text-slate-700">Loading dishes…</p>}
       {!loading && filtered.length > visibleCount && <button type="button" onClick={() => setVisibleCount((count) => count + 6)} className="mx-auto block rounded-xl border border-orange-200 bg-orange-50 px-6 py-3 text-sm font-semibold text-orange-800 hover:bg-orange-100">Show more</button>}
-      {/* Moved down here, next to the count -- these were two separate
-          helper lines scattered above the list (one before the tabs'
-          content, one just above the scroll region); having them both sit
-          with the "X of Y dishes shown" status right where the list ends
-          reads as one explanation instead of two stray asides. */}
-      <p role="status" className="text-sm font-semibold text-slate-700">{loading || tab === "popular" && loadingRanks ? "Loading dishes…" : `${Math.min(filtered.length, visibleCount)} of ${filtered.length} dishes shown`}</p>
-      {!loading && filtered.length > 0 && <p className="text-xs text-slate-500">{tab === "value" ? `Best Value: food dishes at or below RM${valueCutoff.toFixed(2)} (the cheapest 15%), plus combo/set deals priced at or below the median. Drinks aren't counted.` : tab === "budget" ? "Food dishes under RM10. Drinks are priced separately and aren't counted here." : tab === "popular" ? "Dishes ordered across campus in the last 30 days. Recently ordered uses the latest order dates among completed orders; refreshes every 20 seconds while open." : tab === "deals" ? "Active merchant discounts. Final prices are checked again at checkout." : "Filter available dishes by what matters to you."} Scroll down to explore dishes.</p>}
     </div>}
     {showFilters && <dialog ref={dialog} aria-labelledby="discovery-filter-title" onCancel={() => setShowFilters(false)} onClose={() => setShowFilters(false)} onClick={(e) => { if (e.target === e.currentTarget) setShowFilters(false); }} className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50 md:inset-y-0 md:left-auto md:right-0 md:max-h-screen md:w-[440px] md:rounded-none">
       <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white p-5"><h2 id="discovery-filter-title" className="text-lg font-bold">Find your meal</h2><button autoFocus type="button" aria-label="Close filters" onClick={() => setShowFilters(false)} className="rounded-full bg-slate-100 px-3 py-1.5 text-xl">×</button></div>

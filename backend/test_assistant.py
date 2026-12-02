@@ -88,6 +88,44 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
         db.execute.assert_not_awaited()
         self.assertIn("couldn't match", reply["reply"])
 
+    async def test_name_comes_from_signed_in_user(self):
+        reply = await assistant.answer(self.database(), SimpleNamespace(role="customer", name="Aanandha"), "what is my name?")
+        self.assertIn("Aanandha", reply["reply"])
+
+    async def test_price_extremes(self):
+        expensive = await assistant.answer(self.database(), None, "what is the most expensive food?")
+        cheapest = await assistant.answer(self.database(), None, "what is the most cheapest food?")
+        self.assertLess(expensive["reply"].index("Vegetable rice"), expensive["reply"].index("Vegetable noodles"))
+        self.assertLess(cheapest["reply"].index("Vegetable noodles"), cheapest["reply"].index("Vegetable rice"))
+
+    async def test_personal_totals_require_customer(self):
+        for user in (None, SimpleNamespace(role="merchant")):
+            db = self.database()
+            reply = await assistant.answer(db, user, "how much did I spend this month?")
+            self.assertEqual(reply["action"]["href"], "/login")
+            db.execute.assert_not_awaited()
+
+    async def test_monthly_spending_uses_calendar_boundary_and_owner(self):
+        from datetime import datetime, timezone
+        from decimal import Decimal
+        db = SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(scalar_one=lambda: Decimal("42.50"))))
+        with patch.object(assistant, "datetime") as clock:
+            clock.now.return_value = datetime(2026, 11, 30, 17, tzinfo=timezone.utc)
+            reply = await assistant.answer(db, SimpleNamespace(role="customer", id="owner"), "how much I spend this month?")
+        self.assertIn("December 2026", reply["reply"])
+        self.assertIn("RM42.50", reply["reply"])
+        query = db.execute.call_args.args[0].compile()
+        self.assertEqual(query.params["customer_id_1"], "owner")
+        start = query.params["created_at_1"]
+        self.assertEqual((start.month, start.day, start.hour), (12, 1, 0))
+        self.assertIn("orders.status IN", str(query))
+
+    async def test_lifetime_order_count_scoped_to_owner(self):
+        db = SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(scalar_one=lambda: 12)))
+        reply = await assistant.answer(db, SimpleNamespace(role="customer", id="owner"), "what is my total number of order that I have made before?")
+        self.assertIn("12 orders", reply["reply"])
+        self.assertEqual(db.execute.call_args.args[0].compile().params["customer_id_1"], "owner")
+
 
 if __name__ == "__main__":
     unittest.main()
