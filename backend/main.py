@@ -695,6 +695,7 @@ async def recommendation_pickup_availability(db: AsyncSession = Depends(get_db))
 
 @app.get("/recommendations/items")
 async def get_recommended_items(
+    recent: bool = False,
     limit: int = Query(default=20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user_optional),
@@ -710,6 +711,18 @@ async def get_recommended_items(
         Order.status == "completed", Order.created_at >= datetime.now(timezone.utc) - timedelta(days=30),
         *item_display_filters,
     )
+    if recent:
+        rows = await db.execute(
+            select(MenuItem.id, quantity.label("quantity"))
+            .join(OrderItem, OrderItem.menu_item_id == MenuItem.id)
+            .join(Order, Order.id == OrderItem.order_id)
+            .join(Merchant, Merchant.id == MenuItem.merchant_id)
+            .where(*base_filters)
+            .group_by(MenuItem.id)
+            .order_by(func.max(Order.created_at).desc(), MenuItem.id).limit(limit)
+        )
+        return [{"id": str(row.id), "quantity": int(row.quantity)} for row in rows]
+
     result = await db.execute(
         select(MenuItem.id, quantity.label("quantity"))
         .join(OrderItem, OrderItem.menu_item_id == MenuItem.id)

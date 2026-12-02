@@ -28,7 +28,7 @@ export default function RecommendationWidget({ items, merchants, onViewItem, loa
   // for anyone who does want the full catalog.
   const [tab, setTab] = useState("popular");
   const [filters, setFilters] = useState<MenuFilters>(EMPTY_FILTERS);
-  const [sort, setSort] = useState("popular");
+  const [sort, setSort] = useState("recent");
   const [visibleCount, setVisibleCount] = useState(6);
   const [popular, setPopular] = useState<{ id: string; quantity: number }[]>([]);
   const [pickupIds, setPickupIds] = useState<string[]>([]);
@@ -42,13 +42,10 @@ export default function RecommendationWidget({ items, merchants, onViewItem, loa
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
-    // Signed-in customers get a personalized ranking (the backend blends in
-    // their own order history); logged-out visitors still get the plain
-    // campus-popularity ranking exactly as before. The endpoint itself decides
-    // -- this just passes the token along when one exists.
+    // Recent ordering is aggregated across campus, regardless of account.
     const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
     Promise.all([
-      fetch(`${BACKEND_URL}/recommendations/items?limit=100`, { signal: controller.signal, cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : undefined }),
+      fetch(`${BACKEND_URL}/recommendations/items?limit=100&recent=true`, { signal: controller.signal, cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : undefined }),
       fetch(`${BACKEND_URL}/recommendations/pickup-availability`, { signal: controller.signal, cache: "no-store" }),
     ]).then(async ([ranks, slots]) => {
       if (!ranks.ok || !slots.ok) throw new Error("Popularity or pickup filters could not refresh. Other menu filters are still available.");
@@ -57,7 +54,7 @@ export default function RecommendationWidget({ items, merchants, onViewItem, loa
     }).catch((e) => { if (!controller.signal.aborted) setError(e.message); })
       .finally(() => { if (!controller.signal.aborted) setLoadingRanks(false); });
     const timer = setInterval(() => setClock(Date.now()), 15000);
-    const refresh = setInterval(() => { if (!document.hidden) setRetry((r) => r + 1); }, 60000);
+    const refresh = setInterval(() => { if (!document.hidden) setRetry((r) => r + 1); }, 20000);
     return () => { controller.abort(); clearInterval(timer); clearInterval(refresh); };
   }, [open, retry]);
 
@@ -97,6 +94,7 @@ export default function RecommendationWidget({ items, merchants, onViewItem, loa
       || tab === "not-spicy" && ["non-spicy", "non spicy", "not spicy"].includes(spice);
     return tabMatches && matchesFilters(item, filters, merchants, pickupIds);
   }).sort((a, b) => {
+    if (sort === "recent") return (popular.findIndex(i => i.id === a.id) < 0 ? Infinity : popular.findIndex(i => i.id === a.id)) - (popular.findIndex(i => i.id === b.id) < 0 ? Infinity : popular.findIndex(i => i.id === b.id)) || a.name.localeCompare(b.name);
     if (sort === "low") return a.price - b.price || a.name.localeCompare(b.name);
     if (sort === "high") return b.price - a.price || a.name.localeCompare(b.name);
     if (sort === "discount") {
@@ -127,21 +125,22 @@ export default function RecommendationWidget({ items, merchants, onViewItem, loa
       <div className="flex flex-wrap gap-2">
         <label className="min-w-40 flex-1"><span className="sr-only">Search dishes or stalls</span><input type="search" value={filters.query} onChange={(e) => update("query", e.target.value)} placeholder="Search dishes or stalls…" className={`${control} w-full`} /></label>
         <button type="button" className={`${control} font-semibold`} onClick={() => setShowFilters(true)}>Filters{chips.length ? ` (${chips.length})` : ""}</button>
-        <label><span className="sr-only">Sort dishes</span><select value={sort} onChange={(e) => { setSort(e.target.value); setVisibleCount(6); }} className={control}><option value="popular">Most popular</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="discount">Largest % discount</option></select></label>
+        <label><span className="sr-only">Sort dishes</span><select value={sort} onChange={(e) => { setSort(e.target.value); setVisibleCount(6); }} className={control}><option value="recent">Recently ordered</option><option value="popular">Most popular</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="discount">Largest % discount</option></select></label>
       </div>
       {chips.length > 0 && <div className="flex flex-wrap items-center gap-2">{chips.map((chip, i) => <button key={`${chip.label}:${i}`} type="button" onClick={chip.remove} aria-label={`Remove ${chip.label} filter`} className="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-800">{chip.label} ×</button>)}<button type="button" onClick={() => { setFilters(EMPTY_FILTERS); setVisibleCount(6); }} className="text-xs font-semibold text-slate-600 underline">Clear filters</button></div>}
       {error && <p role="status" className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">{error} <button type="button" onClick={() => setRetry((r) => r + 1)} className="font-bold underline">Retry</button></p>}
-      <p className="text-xs text-slate-500">{tab === "value" ? `Best Value: food dishes at or below RM${valueCutoff.toFixed(2)} (the cheapest 15%), plus combo/set deals priced at or below the median. Drinks aren't counted.` : tab === "budget" ? "Food dishes under RM10. Drinks are priced separately and aren't counted here." : tab === "popular" ? "Ranked by how many students actually ordered each dish in the last 30 days, plus your own order history if you're signed in." : tab === "deals" ? "Active merchant discounts. Final prices are checked again at checkout." : "Filter available dishes by what matters to you."}</p>
+      <p className="text-xs text-slate-500">{tab === "value" ? `Best Value: food dishes at or below RM${valueCutoff.toFixed(2)} (the cheapest 15%), plus combo/set deals priced at or below the median. Drinks aren't counted.` : tab === "budget" ? "Food dishes under RM10. Drinks are priced separately and aren't counted here." : tab === "popular" ? "Dishes ordered across campus in the last 30 days. Recently ordered uses the latest order dates among completed orders; refreshes every 20 seconds while open." : tab === "deals" ? "Active merchant discounts. Final prices are checked again at checkout." : "Filter available dishes by what matters to you."}</p>
       <p role="status" className="text-sm font-semibold text-slate-700">{loading || tab === "popular" && loadingRanks ? "Loading dishes…" : `${Math.min(filtered.length, visibleCount)} of ${filtered.length} dishes shown`}</p>
       {!loading && !filtered.length && <div className="rounded-2xl bg-orange-50/60 p-8 text-center"><p className="font-bold">No matching dishes yet</p><p className="mt-2 text-sm text-slate-500">Try another category or widen your filters.</p><button type="button" className="mt-4 rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white" onClick={() => { setFilters(EMPTY_FILTERS); setVisibleCount(6); setTab("all"); }}>Show all dishes</button></div>}
       {!loading && filtered.length > 0 && <>
-        <p className="text-xs text-slate-500">Swipe or scroll sideways to explore dishes.</p>
-        <div role="region" aria-label="Recommended dishes" tabIndex={0} className="menu-scrollbar flex snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain px-1 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-orange-600">
-          {filtered.slice(0, visibleCount).map((item) => <button key={item.id} type="button" onClick={() => onViewItem?.(item)} aria-label={`View details for ${item.name}`} className="flex h-28 w-[min(360px,92%)] shrink-0 snap-start items-center overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:border-orange-300 focus-visible:outline-2 focus-visible:outline-orange-600">
+        <p className="text-xs text-slate-500">Scroll down to explore dishes.</p>
+        <div role="region" aria-label="Recommended dishes" tabIndex={0} className="menu-scrollbar flex max-h-[34rem] flex-col gap-3 overflow-y-auto overflow-x-hidden overscroll-y-contain p-1 focus-visible:outline-2 focus-visible:outline-orange-600">
+          {filtered.slice(0, visibleCount).map((item) => <button key={item.id} type="button" onClick={() => onViewItem?.(item)} aria-label={`View details for ${item.name}`} className="flex h-28 w-full shrink-0 items-center overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:border-orange-300 focus-visible:outline-2 focus-visible:outline-orange-600">
             {item.image_url ? <img src={item.image_url.startsWith("/") ? BACKEND_URL + item.image_url : item.image_url} alt="" loading="lazy" className="h-28 w-24 shrink-0 object-cover" /> : <span aria-hidden="true" className="flex h-28 w-24 shrink-0 items-center justify-center bg-orange-50 text-2xl">🍽️</span>}
             <span className="min-w-0 flex-1 px-4 py-3">
               <span className="block max-h-16 overflow-hidden text-sm font-bold leading-5 text-slate-900">{item.name}</span>
               <span className="mt-1 block truncate text-xs font-medium text-orange-700">{merchants.find((m) => m.id === item.merchant_id)?.name || "Campus stall"}</span>
+              <span className="mt-2 block text-sm font-bold text-orange-700">RM {Number(item.price).toFixed(2)}</span>
             </span>
           </button>)}
         </div>
