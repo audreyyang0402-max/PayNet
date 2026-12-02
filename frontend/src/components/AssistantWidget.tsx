@@ -91,8 +91,12 @@ export default function AssistantWidget() {
       </form>
     </div>}
     <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Open assistant"
-      className="flex h-14 w-14 items-center justify-center rounded-full bg-orange-600 text-2xl text-white shadow-xl transition hover:bg-orange-700">
-      {open ? "×" : "💬"}
+      className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-orange-600 text-2xl text-white shadow-xl transition hover:bg-orange-700">
+      {open ? "×" : (
+        // Same brand mark as the header logo, not a generic emoji -- so the
+        // launcher reads as "Payvolution" at a glance instead of a stock chat icon.
+        <img src="/payvolution-events.png" alt="" className="h-full w-full scale-150 object-cover object-top" />
+      )}
     </button>
   </div>;
 }
