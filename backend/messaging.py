@@ -19,16 +19,23 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models import Conversation, ConversationMessage, Merchant, Order, User
 
 MAX_MESSAGE_LENGTH = 1000
 
+_READ_COLUMN = {
+    "customer": Conversation.customer_last_read_at,
+    "merchant": Conversation.merchant_last_read_at,
+    "admin": Conversation.admin_last_read_at,
+}
+
 
 def _conversation_dict(conversation: Conversation, *, customer_name: Optional[str],
-                       merchant_name: Optional[str], order_number: Optional[str]) -> dict:
+                       merchant_name: Optional[str], order_number: Optional[str],
+                       unread: bool = False) -> dict:
     return {
         "id": str(conversation.id), "kind": conversation.kind, "status": conversation.status,
         "order_id": str(conversation.order_id) if conversation.order_id else None,
@@ -40,7 +47,33 @@ def _conversation_dict(conversation: Conversation, *, customer_name: Optional[st
         "created_at": conversation.created_at.isoformat() if conversation.created_at else None,
         "last_message_at": conversation.last_message_at.isoformat() if conversation.last_message_at else None,
         "flag_reason": conversation.flag_reason,
+        "unread": unread,
     }
+
+
+def is_unread(conversation: Conversation, role: str) -> bool:
+    """Whether `role`'s side of this conversation has an unseen message.
+    `role` is the viewer's capacity in this thread (customer/merchant/admin),
+    not a column name directly, since admin's marker is shared team-wide."""
+    if not conversation.last_message_at:
+        return False
+    last_read = {
+        "customer": conversation.customer_last_read_at,
+        "merchant": conversation.merchant_last_read_at,
+        "admin": conversation.admin_last_read_at,
+    }.get(role)
+    return last_read is None or last_read < conversation.last_message_at
+
+
+async def mark_read(db: AsyncSession, conversation: Conversation, role: str) -> None:
+    now = datetime.now(timezone.utc)
+    if role == "customer":
+        conversation.customer_last_read_at = now
+    elif role == "merchant":
+        conversation.merchant_last_read_at = now
+    elif role == "admin":
+        conversation.admin_last_read_at = now
+    await db.flush()
 
 
 def _message_dict(message: ConversationMessage) -> dict:
@@ -123,7 +156,16 @@ async def post_message(db: AsyncSession, conversation: Conversation, sender: Use
     message = ConversationMessage(conversation_id=conversation.id, sender_id=sender.id,
                                   sender_role=role, body=body[:MAX_MESSAGE_LENGTH])
     db.add(message)
-    conversation.last_message_at = datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)
+    conversation.last_message_at = now
+    # The sender has obviously "read" their own message -- without this,
+    # sending one would immediately mark the thread unread for yourself.
+    if role == "customer":
+        conversation.customer_last_read_at = now
+    elif role == "merchant":
+        conversation.merchant_last_read_at = now
+    elif role == "admin":
+        conversation.admin_last_read_at = now
     await db.flush()
     return message
 
@@ -149,7 +191,7 @@ async def list_for_customer(db: AsyncSession, customer: User) -> list[dict]:
         .order_by(func.coalesce(Conversation.last_message_at, Conversation.created_at).desc())
     )).all()
     return [_conversation_dict(conversation, customer_name=customer.name, merchant_name=merchant_name,
-                               order_number=order_number)
+                               order_number=order_number, unread=is_unread(conversation, "customer"))
             for conversation, merchant_name, order_number in rows]
 
 
@@ -162,7 +204,7 @@ async def list_for_merchant(db: AsyncSession, merchant: Merchant) -> list[dict]:
         .order_by(func.coalesce(Conversation.last_message_at, Conversation.created_at).desc())
     )).all()
     return [_conversation_dict(conversation, customer_name=customer_name, merchant_name=merchant.name,
-                               order_number=order_number)
+                               order_number=order_number, unread=is_unread(conversation, "merchant"))
             for conversation, customer_name, order_number in rows]
 
 
@@ -177,8 +219,36 @@ async def list_for_admin(db: AsyncSession) -> list[dict]:
         .order_by(func.coalesce(Conversation.last_message_at, Conversation.created_at).desc())
     )).all()
     return [_conversation_dict(conversation, customer_name=customer_name, merchant_name=merchant_name,
-                               order_number=order_number)
+                               order_number=order_number, unread=is_unread(conversation, "admin"))
             for conversation, customer_name, merchant_name, order_number in rows]
+
+
+def _unread_filter(role: str):
+    column = _READ_COLUMN[role]
+    return or_(column.is_(None), column < Conversation.last_message_at)
+
+
+async def count_unread_for_customer(db: AsyncSession, customer: User) -> int:
+    return (await db.execute(
+        select(func.count()).select_from(Conversation)
+        .where(Conversation.customer_id == customer.id, Conversation.last_message_at.is_not(None),
+              _unread_filter("customer"))
+    )).scalar_one()
+
+
+async def count_unread_for_merchant(db: AsyncSession, merchant: Merchant) -> int:
+    return (await db.execute(
+        select(func.count()).select_from(Conversation)
+        .where(Conversation.merchant_id == merchant.id, Conversation.last_message_at.is_not(None),
+              _unread_filter("merchant"))
+    )).scalar_one()
+
+
+async def count_unread_for_admin(db: AsyncSession) -> int:
+    return (await db.execute(
+        select(func.count()).select_from(Conversation)
+        .where(Conversation.last_message_at.is_not(None), _unread_filter("admin"))
+    )).scalar_one()
 
 
 async def set_conversation_status(db: AsyncSession, conversation: Conversation, status: str,

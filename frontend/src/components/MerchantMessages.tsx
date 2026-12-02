@@ -8,6 +8,7 @@ import type { Order } from "@/lib/merchant-dashboard-types";
 type ConversationRow = {
   id: string; kind: "customer_merchant" | "support"; status: "open" | "closed";
   order_id: string | null; order_number: string | null; customer_name: string | null; last_message_at: string | null;
+  unread: boolean;
 };
 
 // Merchants never get an open "pick any customer" tool here -- starting a
@@ -15,7 +16,7 @@ type ConversationRow = {
 // anchor the customer side uses, so there's always a real reason for the
 // message. A merchant replying in an existing thread doesn't need this at
 // all; this is only for the merchant-initiated case.
-export default function MerchantMessages({ orders }: { orders: Order[] }) {
+export default function MerchantMessages({ orders, onMessagesRead }: { orders: Order[]; onMessagesRead?: () => void }) {
   const [conversations, setConversations] = useState<ConversationRow[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,6 +87,13 @@ export default function MerchantMessages({ orders }: { orders: Order[] }) {
 
   const hasSupportThread = conversations.some((row) => row.kind === "support");
 
+  // Opening a thread marks it read on the backend -- mirror that here so the
+  // dashboard's tab badge doesn't sit stale until the next 20s poll.
+  function selectConversation(id: string) {
+    setSelectedId(id);
+    if (conversations.find((row) => row.id === id)?.unread) onMessagesRead?.();
+  }
+
   return <div className="space-y-4">
     <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
       <h2 className="text-lg font-bold text-stone-900">Messages</h2>
@@ -113,9 +121,12 @@ export default function MerchantMessages({ orders }: { orders: Order[] }) {
         <div className="space-y-2">
           {conversations.length === 0 && <p className="rounded-xl border border-dashed border-stone-300 bg-white p-4 text-xs text-stone-500">No conversations yet.</p>}
           {conversations.map((row) => (
-            <button key={row.id} type="button" onClick={() => setSelectedId(row.id)}
+            <button key={row.id} type="button" onClick={() => selectConversation(row.id)}
               className={`block w-full rounded-xl border px-3 py-2.5 text-left text-xs transition ${selectedId === row.id ? "border-orange-400 bg-orange-50" : "border-stone-200 bg-white hover:bg-stone-50"}`}>
-              <p className="font-bold text-stone-900">{row.kind === "support" ? "Payvolution support" : row.customer_name || "Customer"}</p>
+              <p className="flex items-center gap-1.5 font-bold text-stone-900">
+                {row.unread && <span className="h-2 w-2 shrink-0 rounded-full bg-orange-600" aria-label="Unread" />}
+                {row.kind === "support" ? "Payvolution support" : row.customer_name || "Customer"}
+              </p>
               <p className="text-stone-500">{row.order_number ? `Order ${row.order_number}` : "Support thread"}</p>
               {row.status === "closed" && <span className="mt-1 inline-block rounded-full bg-stone-200 px-1.5 py-0.5 text-[10px] font-bold text-stone-600">Closed</span>}
             </button>

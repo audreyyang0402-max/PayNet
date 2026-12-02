@@ -317,6 +317,13 @@ class Conversation(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     last_message_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Per-side read markers (admin's is shared across every admin account --
+    # it's a team inbox, not a per-admin thing). A side is unread whenever
+    # its marker is older than last_message_at, or still NULL.
+    customer_last_read_at = Column(DateTime(timezone=True), nullable=True)
+    merchant_last_read_at = Column(DateTime(timezone=True), nullable=True)
+    admin_last_read_at = Column(DateTime(timezone=True), nullable=True)
+
 
 class ConversationMessage(Base):
     __tablename__ = "conversation_messages"

@@ -26,6 +26,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const [authed, setAuthed] = useState(false);
   const [showActivityTab, setShowActivityTab] = useState(false);
+  const [unreadConversations, setUnreadConversations] = useState(0);
 
   // Skip layout for the login page
   const isLoginPage = pathname === "/admin/login";
@@ -69,6 +70,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       .catch(() => setShowActivityTab(false));
   }, [isLoginPage]);
 
+  // Polling-refresh badge for the Messages tab -- shared across every admin
+  // account, same as the admin read-marker itself (a team inbox).
+  useEffect(() => {
+    if (isLoginPage || !authed) return;
+    let stopped = false;
+    async function poll() {
+      if (document.hidden) return;
+      try {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${BACKEND_URL}/admin/conversations/unread-count`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+        if (!res.ok || stopped) return;
+        const data = await res.json();
+        if (!stopped) setUnreadConversations(data.unread || 0);
+      } catch { /* keep the last known count on a transient failure */ }
+    }
+    void poll();
+    const timer = window.setInterval(poll, 20000);
+    return () => { stopped = true; window.clearInterval(timer); };
+  }, [isLoginPage, authed]);
+
   // Hard 8-minute ceiling even if the admin never reloads or navigates again.
   useEffect(() => {
     if (isLoginPage) return;
@@ -111,6 +132,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   >
                     <span className="text-base leading-none">{item.icon}</span>
                     {item.label}
+                    {item.href === "/admin/conversations" && unreadConversations > 0 && (
+                      <span className="ml-0.5 rounded-full bg-orange-600 px-1.5 py-0.5 text-[10px] font-bold text-white">{unreadConversations}</span>
+                    )}
                   </Link>
                 );
               })}

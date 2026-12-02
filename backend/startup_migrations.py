@@ -228,4 +228,10 @@ STARTUP_MIGRATIONS = [
         )
     """,
     "CREATE INDEX IF NOT EXISTS conversation_messages_conversation_idx ON conversation_messages (conversation_id, created_at)",
+    # Per-side read markers for unread badges. Admin's is shared across every
+    # admin account (it's a team inbox, same decision as everywhere else in
+    # messaging.py), not per-admin.
+    "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS customer_last_read_at TIMESTAMPTZ",
+    "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS merchant_last_read_at TIMESTAMPTZ",
+    "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS admin_last_read_at TIMESTAMPTZ",
 ]

@@ -7,7 +7,7 @@ import ConversationThread from "@/components/ConversationThread";
 type ConversationRow = {
   id: string; kind: "customer_merchant" | "support"; status: "open" | "closed";
   order_number: string | null; customer_name: string | null; merchant_name: string | null;
-  last_message_at: string | null; flag_reason: string | null;
+  last_message_at: string | null; flag_reason: string | null; unread: boolean;
 };
 
 type Filter = "all" | "customer_merchant" | "support" | "closed";
@@ -104,7 +104,8 @@ export default function AdminConversationsPage() {
             {visible.map((row) => (
               <button key={row.id} type="button" onClick={() => setSelectedId(row.id)}
                 className={`block w-full rounded-xl border px-3 py-2.5 text-left text-xs transition ${selectedId === row.id ? "border-orange-400 bg-orange-50" : "border-gray-200 bg-white hover:bg-gray-50"}`}>
-                <p className="font-bold text-gray-900">
+                <p className="flex items-center gap-1.5 font-bold text-gray-900">
+                  {row.unread && <span className="h-2 w-2 shrink-0 rounded-full bg-orange-600" aria-label="Unread" />}
                   {row.kind === "support" ? (row.merchant_name ? `Support · ${row.merchant_name}` : `Support · ${row.customer_name || "Customer"}`) : `${row.customer_name || "Customer"} ↔ ${row.merchant_name || "Stall"}`}
                 </p>
                 <p className="text-gray-500">{row.order_number ? `Order ${row.order_number}` : row.kind === "support" ? "Support thread" : "Order conversation"}</p>

@@ -157,6 +157,27 @@ export default function Home() {
     }
   }, []);
 
+  // Polling-refresh badge on the header's Messages link, same pattern as the
+  // merchant/admin nav badges.
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  useEffect(() => {
+    if (!signedIn) return;
+    let stopped = false;
+    async function poll() {
+      if (document.hidden) return;
+      try {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${BACKEND_URL}/conversations/unread-count`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+        if (!res.ok || stopped) return;
+        const data = await res.json();
+        if (!stopped) setUnreadMessages(data.unread || 0);
+      } catch { /* keep the last known count on a transient failure */ }
+    }
+    void poll();
+    const timer = window.setInterval(poll, 20000);
+    return () => { stopped = true; window.clearInterval(timer); };
+  }, [signedIn]);
+
   useEffect(() => {
     async function loadMerchants() {
       try {
@@ -590,7 +611,14 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <Link href="/events" className="rounded-xl bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800">Events</Link>
             <Link href="/about" className="rounded-xl bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">About us</Link>
-            {signedIn && <Link href="/messages" className="rounded-xl bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-800">Messages</Link>}
+            {signedIn && (
+              <Link href="/messages" className="relative rounded-xl bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-800">
+                Messages
+                {unreadMessages > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-600 px-1 text-[10px] font-black text-white">{unreadMessages}</span>
+                )}
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => setIsMobileCartOpen(true)}

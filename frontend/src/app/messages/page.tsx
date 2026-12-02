@@ -7,7 +7,7 @@ import ConversationThread from "@/components/ConversationThread";
 
 type ConversationRow = {
   id: string; kind: "customer_merchant" | "support"; status: "open" | "closed";
-  order_number: string | null; merchant_name: string | null; last_message_at: string | null;
+  order_number: string | null; merchant_name: string | null; last_message_at: string | null; unread: boolean;
 };
 
 export default function CustomerMessagesPage() {
@@ -79,7 +79,10 @@ export default function CustomerMessagesPage() {
             {conversations.map((row) => (
               <button key={row.id} type="button" onClick={() => setSelectedId(row.id)}
                 className={`block w-full rounded-xl border px-3 py-2.5 text-left text-xs transition ${selectedId === row.id ? "border-orange-400 bg-orange-50" : "border-slate-200 bg-white hover:bg-slate-50"}`}>
-                <p className="font-bold text-slate-900">{row.kind === "support" ? "Payvolution support" : row.merchant_name || "Stall"}</p>
+                <p className="flex items-center gap-1.5 font-bold text-slate-900">
+                  {row.unread && <span className="h-2 w-2 shrink-0 rounded-full bg-orange-600" aria-label="Unread" />}
+                  {row.kind === "support" ? "Payvolution support" : row.merchant_name || "Stall"}
+                </p>
                 <p className="text-slate-500">{row.order_number ? `Order ${row.order_number}` : "Support thread"}</p>
                 {row.status === "closed" && <span className="mt-1 inline-block rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">Closed</span>}
               </button>

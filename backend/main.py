@@ -1788,6 +1788,18 @@ async def list_my_conversations(db: AsyncSession = Depends(get_db), current_user
     raise HTTPException(status_code=403, detail="Sign in as a customer or merchant to view your conversations.")
 
 
+@app.get("/conversations/unread-count")
+async def my_unread_conversation_count(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Badge count for the customer/merchant nav -- how many of this
+    account's own threads have an unseen message."""
+    if current_user.role == "customer":
+        return {"unread": await messaging.count_unread_for_customer(db, current_user)}
+    if current_user.role == "merchant":
+        merchant = await require_own_merchant(db, current_user)
+        return {"unread": await messaging.count_unread_for_merchant(db, merchant)}
+    raise HTTPException(status_code=403, detail="Sign in as a customer or merchant to view your conversations.")
+
+
 @app.get("/conversations/{conversation_id}/messages")
 async def get_conversation_messages(conversation_id: UUID, db: AsyncSession = Depends(get_db),
                                     current_user: User = Depends(get_current_user)):
@@ -1805,6 +1817,10 @@ async def get_conversation_messages(conversation_id: UUID, db: AsyncSession = De
     if conversation.order_id:
         order = await db.get(Order, conversation.order_id)
         order_number = order.order_number if order else None
+    # Opening a thread is how a side "reads" it -- bump their marker so the
+    # unread badge clears without a separate explicit mark-as-read call.
+    await messaging.mark_read(db, conversation, role)
+    await db.commit()
     return {"conversation": messaging._conversation_dict(
         conversation, customer_name=customer_name, merchant_name=merchant_obj.name if merchant_obj else None,
         order_number=order_number), "messages": messages, "viewer_role": role, "can_reply": messaging.can_post(conversation, role)}
@@ -1835,6 +1851,15 @@ async def admin_list_conversations(current_user: User = Depends(get_current_user
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Admin privileges required.")
     return await messaging.list_for_admin(db)
+
+
+@app.get("/admin/conversations/unread-count")
+async def admin_unread_conversation_count(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """Badge count for the admin nav -- shared across every admin account,
+    same as the admin read marker itself (a team inbox, not a per-admin one)."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin privileges required.")
+    return {"unread": await messaging.count_unread_for_admin(db)}
 
 
 @app.post("/admin/conversations/{conversation_id}/status")

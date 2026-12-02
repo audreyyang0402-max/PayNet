@@ -149,6 +149,28 @@ export default function MerchantDashboard() {
 
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(""), 5000); return () => clearTimeout(timer); }, [notice]);
 
+  // Badge on the Messages tab -- same polling-refresh pattern as the orders
+  // refresh above, just a lighter-weight endpoint since this tab usually
+  // isn't open.
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  useEffect(() => {
+    if (!merchantId) return;
+    let stopped = false;
+    async function poll() {
+      if (document.hidden) return;
+      try {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${BACKEND_URL}/conversations/unread-count`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+        if (!res.ok || stopped) return;
+        const data = await res.json();
+        if (!stopped) setUnreadMessages(data.unread || 0);
+      } catch { /* keep the last known count on a transient failure */ }
+    }
+    void poll();
+    const timer = window.setInterval(poll, 20000);
+    return () => { stopped = true; window.clearInterval(timer); };
+  }, [merchantId]);
+
   // Menu, Pickup Slots and Surplus Offers are code-split (next/dynamic) so the
   // first dashboard load stays small -- but that means the FIRST time a merchant
   // opens one of those tabs, the browser also has to fetch its JS chunk over the
@@ -412,7 +434,7 @@ export default function MerchantDashboard() {
                 onClick={() => setTab(t)}
                 className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${tab === t ? "bg-orange-700 text-white" : "bg-orange-50 text-orange-900 hover:bg-orange-100"}`}
               >
-                {t === "orders" ? `${TAB_LABELS[t]} (${activeOrderCount})` : TAB_LABELS[t]}
+                {t === "orders" ? `${TAB_LABELS[t]} (${activeOrderCount})` : t === "messages" && unreadMessages > 0 ? `${TAB_LABELS[t]} (${unreadMessages})` : TAB_LABELS[t]}
               </button>
             ))}
           </nav>
@@ -473,7 +495,7 @@ export default function MerchantDashboard() {
         {tab === "analytics" && <AnalyticsDashboard audience="merchant" embedded />}
         {tab === "planning" && <FoodPlanning />}
         {tab === "refunds" && <RefundManagement audience="merchant" embedded />}
-        {tab === "messages" && <MerchantMessages orders={orders} />}
+        {tab === "messages" && <MerchantMessages orders={orders} onMessagesRead={() => setUnreadMessages(0)} />}
         {tab === "menu" && <div className="space-y-5">
           <MerchantMenuManager embedded />
           {merchant?.id && <details onToggle={event => setShowDeals(event.currentTarget.open)} className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm">
