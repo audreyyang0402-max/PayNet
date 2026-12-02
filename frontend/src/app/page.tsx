@@ -610,7 +610,6 @@ export default function Home() {
           </Link>
 
           <nav aria-label="Marketplace navigation" className="marketplace-navigation flex flex-wrap items-center gap-2 sm:gap-3">
-            <Link href="/orders" className="rounded-xl bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">My orders</Link>
             <Link href="/events" className="rounded-xl bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800">Events</Link>
             <Link href="/about" className="rounded-xl bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">About us</Link>
             {signedIn && (
