@@ -61,17 +61,6 @@ body::before {
 
 #campus-stalls { scroll-margin-top: 24px; }
 
-@media (max-width: 639px) {
-  .marketplace-navigation {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    border-top: 1px solid #f1f5f9;
-    padding-top: 12px;
-  }
-  .marketplace-navigation > * { min-width: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .marketplace *, .marketplace *::before, .marketplace *::after {
     animation: none !important;

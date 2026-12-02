@@ -4,6 +4,7 @@ import { BACKEND_URL } from "@/lib/backend-url";
 import { getErrorMessage } from "@/lib/errors";
 import { useEffect, useState, useMemo, useRef } from "react";
 import Link from "next/link";
+import MobileNavigation from "@/components/MobileNavigation";
 import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/sign-out";
 import ShopDetailsDialog from "@/components/ShopDetailsDialog";
@@ -609,7 +610,7 @@ export default function Home() {
             </div>
           </Link>
 
-          <nav aria-label="Marketplace navigation" className="marketplace-navigation flex flex-wrap items-center gap-2 sm:gap-3">
+          <nav aria-label="Marketplace navigation" className="marketplace-navigation hidden lg:flex flex-wrap items-center gap-2 sm:gap-3">
             <Link href="/events" className="rounded-xl bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800">Events</Link>
             <Link href="/about" className="rounded-xl bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">About us</Link>
             {signedIn && (
@@ -674,6 +675,7 @@ export default function Home() {
               </button>
             )}
           </nav>
+          <MobileNavigation signedIn={signedIn} unread={unreadMessages} cartCount={totalItemCount} onCart={() => setIsMobileCartOpen(true)} onLogout={() => { signOut(); router.push("/login"); }} />
         </header>
 
         {errorMessage && (
@@ -756,11 +758,7 @@ export default function Home() {
         </section>}
 
         <div className="grid grid-cols-1 items-start gap-6 ">
-          <section aria-labelledby="campus-stalls" className="min-w-0 space-y-4">
-            <div className="rounded-2xl bg-white/90 p-5">
-              <h2 id="campus-stalls" tabIndex={-1} className="text-xl font-bold text-slate-900">Browse campus stalls</h2>
-              <p className="mt-1 text-sm text-slate-600">Choose a stall, explore its menu and pick a collection slot at checkout.</p>
-            </div>
+          <section id="campus-stalls" tabIndex={-1} aria-label="Campus stalls" className="min-w-0 space-y-4">
             {merchants.filter(m => !eventMerchantIds.includes(m.id)).length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
                 No stalls are available right now.
