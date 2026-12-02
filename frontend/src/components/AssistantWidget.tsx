@@ -65,7 +65,12 @@ export default function AssistantWidget() {
   // true bottom of the screen like a normal chat launcher.
   const cartBarVisible = cart.length > 0 && pathname !== "/checkout" && pathname !== "/";
 
-  return <div className={`fixed right-4 z-40 sm:right-6 ${cartBarVisible ? "bottom-24" : "bottom-4 sm:bottom-6"}`}>
+  // flex-col + items-end: without this, the launcher button (56px wide) and
+  // the open chat panel (20-22rem wide) are just stacked block children, so
+  // whichever is narrower ends up flush with the CONTAINER's left edge
+  // instead of staying pinned to the right -- which is why the button visibly
+  // "jumped left" whenever the wider panel toggled open above it.
+  return <div className={`fixed right-4 z-40 flex flex-col items-end sm:right-6 ${cartBarVisible ? "bottom-24" : "bottom-4 sm:bottom-6"}`}>
     {open && <div className="mb-3 flex h-[28rem] w-[20rem] flex-col overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-2xl sm:w-[22rem]">
       <div className="flex items-center justify-between bg-gradient-to-r from-orange-600 to-amber-500 px-4 py-3 text-white">
         <div><p className="text-sm font-bold">Campus Express Lane Assistant</p><p className="text-[11px] text-orange-50">Answers from live data, not a chatbot guess.</p></div>
