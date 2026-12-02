@@ -393,6 +393,8 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
         if re.search(r"\b(today|month|week|year|completed)\b", message):
             return {"reply": "I can currently count all orders placed on your account across all time. Ask 'how many orders have I made?' or open your orders to review a specific period or status.", "action": {"type": "link", "href": "/orders", "label": "View orders"}}
         return await _personal_totals(db, user, spending=False)
+    if re.search(r"\b(human|real person|admin help|contact support|complaint|report a problem|not helpful|doesn't help|didn't help)\b", message):
+        return {"reply": "This needs support from the team.", "action": None, "needs_support": True}
     help_reply = _campus_help(message)
     if help_reply:
         return help_reply
@@ -410,13 +412,17 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
         return {"reply": "You're not signed in right now.", "action": {"type": "link", "href": "/login", "label": "Sign in"}}
 
     search_message = _followup_query(message, previous_query)
-    if effective_role == "customer" and search_message != message:
+    if search_message != message:
         return await _customer_search(db, search_message)
 
     matched = next((intent for rule_role, pattern, intent in RULES
                     if rule_role == effective_role and pattern.search(message)), None)
 
-    if effective_role == "customer" and matched not in ("order_status", "faq_pickup", "faq_payment", "faq_refund"):
+    if matched is None:
+        matched = next((intent for rule_role, pattern, intent in RULES
+                        if rule_role == "customer" and pattern.search(message)), None)
+
+    if matched not in ("order_status", "faq_pickup", "faq_payment", "faq_refund"):
         budget, _, dietary = _menu_filters(message)
         if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me|hungry|cheapest|expensive|costliest|highest|lowest)\b", message):
             return await _customer_search(db, message)
@@ -425,7 +431,7 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
         if re.fullmatch(r"(?:hi|hello|hey|help|hi there|hello there)[!. ]*", message):
             return _greeting(role)
         return {"reply": "I couldn't match that question yet. Try naming a dish and budget, such as 'find chicken under RM10', or choose a topic below. I can check menu data and explain ordering, but I can't place orders or change your account.",
-                "action": None, "suggestions": SUGGESTIONS.get(role, SUGGESTIONS["guest"])}
+                "action": None, "needs_support": True, "suggestions": SUGGESTIONS.get(role, SUGGESTIONS["guest"])}
     if matched == "order_status":
         return await _customer_order_status(db, user)
     if matched == "popular":

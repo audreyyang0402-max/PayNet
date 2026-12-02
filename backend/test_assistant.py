@@ -9,6 +9,17 @@ import assistant
 
 
 class AssistantTests(unittest.IsolatedAsyncioTestCase):
+    async def test_public_budget_question_works_for_merchant_and_admin(self):
+        for role in ("merchant", "admin", "customer"):
+            reply = await assistant.answer(self.database(), SimpleNamespace(role=role), "What's cheap?")
+            self.assertIn("Chicken rice", reply["reply"])
+            self.assertNotIn("needs_support", reply)
+
+    async def test_unknown_and_human_requests_need_support(self):
+        for question in ("I need a human", "the screen is broken again"):
+            reply = await assistant.answer(self.database(), None, question)
+            self.assertTrue(reply["needs_support"])
+
     def database(self):
         rows = [
             (SimpleNamespace(name="Chicken rice", price=7, description=""), "Stall A"),

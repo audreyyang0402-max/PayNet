@@ -589,6 +589,7 @@ class DailyStockInput(BaseModel):
 
 
 class AssistantQuestion(BaseModel):
+    transcript: str = Field(default="", max_length=16000)
     message: str = Field(min_length=1, max_length=300)
     search_context: Optional[str] = Field(default=None, max_length=300)
 
@@ -1725,15 +1726,27 @@ async def get_frequently_bought_together(item_id: UUID, limit: int = 4, db: Asyn
 @app.post("/assistant/ask")
 async def ask_assistant(payload: AssistantQuestion, db: AsyncSession = Depends(get_db),
                        current_user: Optional[User] = Depends(get_current_user_optional)):
-    """A deliberately rule-based (keyword-matched) assistant, not an LLM call --
-    see assistant.py. It only ever answers from data already computed
-    elsewhere in this file (compute_food_planning, build_order_analytics,
-    build_campus_overview, plain counts) and never mutates anything; a
-    request that would change real data (schedule a promotion, place an
-    order) comes back as a link to the existing guarded form instead.
-    """
+    """Answer grounded questions and save unresolved chats to private support threads."""
     from assistant import answer
-    return await answer(db, current_user, payload.message.strip(), payload.search_context)
+    result = await answer(db, current_user, payload.message.strip(), payload.search_context)
+    if result.get("needs_support"):
+        if not current_user or current_user.role not in ("customer", "merchant"):
+            result["reply"] += " Please sign in as a customer or merchant to save this question for admin support."
+            result["action"] = {"type": "link", "href": "/messages", "label": "Open support messages"}
+            return result
+        merchant = await _merchant_for(db, current_user) if current_user.role == "merchant" else None
+        if current_user.role == "merchant" and not merchant:
+            raise HTTPException(404, "Merchant profile unavailable; could not save the support request.")
+        conversation = await messaging.get_or_create_support_conversation(db, current_user, current_user.role, merchant)
+        transcript = "Assistant support handoff (conversation supplied by the user’s browser):\n" + payload.transcript + "\nCurrent question: " + payload.message
+        for offset in range(0, len(transcript), messaging.MAX_MESSAGE_LENGTH):
+            chunk = transcript[offset:offset + messaging.MAX_MESSAGE_LENGTH].strip()
+            if chunk:
+                await messaging.post_message(db, conversation, current_user, current_user.role, chunk)
+        await db.commit()
+        result["reply"] = "I’ve saved your question and recent chat in your support messages for an admin to review. You can continue there; a reply may take some time."
+        result["action"] = {"type": "link", "href": "/messages", "label": "View support conversation"}
+    return result
 
 
 async def _merchant_for(db: AsyncSession, user: User) -> Optional[Merchant]:

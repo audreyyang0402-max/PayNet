@@ -43,7 +43,7 @@ export default function AssistantWidget() {
       const response = await fetch(`${BACKEND_URL}/assistant/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ message: trimmed, search_context: searchContext }),
+        body: JSON.stringify({ message: trimmed, search_context: searchContext, transcript: messages.map(m => `${m.from === "me" ? "User" : "Assistant"}: ${m.text}`).join("\n").slice(-16000) }),
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
