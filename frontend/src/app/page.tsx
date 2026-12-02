@@ -12,6 +12,7 @@ import RecommendationWidget from "@/components/RecommendationWidget";
 import FoodDetailsDialog from "@/components/FoodDetailsDialog";
 import MenuScrollRow from "@/components/MenuScrollRow";
 import OfferPrice from "@/components/OfferPrice";
+import AssistantWidget from "@/components/AssistantWidget";
 import { customerPrice, type Offer } from "@/lib/promotions";
 
 interface Merchant {
@@ -994,6 +995,11 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* Marketplace-only by request -- the assistant used to be mounted in
+          the root layout (every page, including /login and /checkout),
+          which wasn't wanted. */}
+      <AssistantWidget />
     </main>
   );
 }
