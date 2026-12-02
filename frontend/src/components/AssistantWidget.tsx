@@ -24,7 +24,8 @@ export default function AssistantWidget() {
   const [error, setError] = useState("");
   const [searchContext, setSearchContext] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  function choosePhrase(phrase: string) { setInput(phrase); inputRef.current?.focus(); }
+  function choosePhrase(phrase: string) { void send(phrase); }
+  const [pendingSupport, setPendingSupport] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { cart } = useCart();
@@ -36,6 +37,15 @@ export default function AssistantWidget() {
   async function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed || sending) return;
+    if (pendingSupport && /^(no|no thanks|no thank you)[.!]?$/i.test(trimmed)) {
+      setPendingSupport(null);
+      setInput("");
+      setMessages(current => [...current, { from: "me", text: trimmed }, { from: "bot", text: "Okay, I haven’t sent this to admin. You can continue asking me for help." }]);
+      return;
+    }
+    const confirmed = Boolean(pendingSupport && /^(yes|yes please|yes send it)[.!]?$/i.test(trimmed));
+    const question = confirmed ? pendingSupport! : trimmed;
+    if (!confirmed) setPendingSupport(null);
     setMessages((current) => [...current, { from: "me", text: trimmed }]);
     setInput("");
     setSending(true);
@@ -45,13 +55,14 @@ export default function AssistantWidget() {
       const response = await fetch(`${BACKEND_URL}/assistant/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ message: trimmed, search_context: searchContext, transcript: messages.map(m => `${m.from === "me" ? "User" : "Assistant"}: ${m.text}`).join("\n").slice(-16000) }),
+        body: JSON.stringify({ message: question, confirm_support: confirmed, search_context: searchContext, transcript: messages.map(m => `${m.from === "me" ? "User" : "Assistant"}: ${m.text}`).join("\n").slice(-16000) }),
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(typeof body?.detail === "string" ? body.detail : "Could not reach the assistant.");
       }
-      const result: { reply: string; action: Action; suggestions?: string[]; search_context?: string } = await response.json();
+      const result: { confirm_support_required?: boolean; reply: string; action: Action; suggestions?: string[]; search_context?: string } = await response.json();
+      setPendingSupport(result.confirm_support_required ? question : null);
       setSearchContext(result.search_context ?? null);
       setMessages((current) => [...current, { from: "bot", text: result.reply, action: result.action, suggestions: result.suggestions }]);
     } catch (cause) {
@@ -109,8 +120,11 @@ export default function AssistantWidget() {
         {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-3">
-        <button type="button" disabled={sending} onClick={() => send("I need a human admin to help with this conversation.")} className="min-h-10 rounded-lg bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-800 disabled:opacity-50">Talk to admin</button>
-        {messages.length > 0 && <button type="button" disabled={sending} onClick={() => { setMessages([]); setSearchContext(null); setError(""); setInput(""); }} className="min-h-10 text-xs text-slate-500 disabled:opacity-50">Start a new conversation</button>}
+        {pendingSupport && <div className="flex gap-2" role="group" aria-label="Send conversation to admin?">
+          <button type="button" disabled={sending} onClick={() => void send("Yes")} className="min-h-10 rounded-lg bg-orange-50 px-3 text-xs font-semibold text-orange-800 disabled:opacity-50">Yes, send to admin</button>
+          <button type="button" disabled={sending} onClick={() => void send("No")} className="min-h-10 rounded-lg bg-slate-100 px-3 text-xs font-semibold disabled:opacity-50">No thanks</button>
+        </div>}
+        {messages.length > 0 && <button type="button" disabled={sending} onClick={() => { setMessages([]); setPendingSupport(null); setSearchContext(null); setError(""); setInput(""); }} className="min-h-10 text-xs text-slate-500 disabled:opacity-50">Start a new conversation</button>}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); void send(input); }} className="flex items-center gap-2 border-t border-slate-100 p-2.5">
         <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask something…" maxLength={300}

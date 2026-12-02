@@ -591,6 +591,7 @@ class DailyStockInput(BaseModel):
 
 
 class AssistantQuestion(BaseModel):
+    confirm_support: bool = False
     transcript: str = Field(default="", max_length=16000)
     message: str = Field(min_length=1, max_length=300)
     search_context: Optional[str] = Field(default=None, max_length=300)
@@ -1732,6 +1733,8 @@ async def ask_assistant(payload: AssistantQuestion, db: AsyncSession = Depends(g
     from assistant import answer
     result = await answer(db, current_user, payload.message.strip(), payload.search_context)
     if result.get("needs_support"):
+        if not payload.confirm_support:
+            return {"reply": "I need help from the support team to resolve this. Would you like me to send your question and recent chat to an admin?", "action": None, "confirm_support_required": True}
         if not current_user or current_user.role not in ("customer", "merchant"):
             result["reply"] += " Please sign in as a customer or merchant to save this question for admin support."
             result["action"] = {"type": "link", "href": "/messages", "label": "Open support messages"}
