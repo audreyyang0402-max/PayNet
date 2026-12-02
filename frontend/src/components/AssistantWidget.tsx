@@ -7,7 +7,7 @@ import { useCart } from "@/context/CartContext";
 import { BACKEND_URL } from "@/lib/backend-url";
 
 type Action = { type: "link"; href: string; label: string } | null;
-type Message = { from: "me" | "bot"; text: string; action?: Action };
+type Message = { from: "me" | "bot"; text: string; action?: Action; suggestions?: string[] };
 
 const STARTERS = ["What's popular?", "What's cheap?", "Any deals right now?", "How does pickup work?"];
 
@@ -48,8 +48,8 @@ export default function AssistantWidget() {
         const body = await response.json().catch(() => null);
         throw new Error(typeof body?.detail === "string" ? body.detail : "Could not reach the assistant.");
       }
-      const result: { reply: string; action: Action } = await response.json();
-      setMessages((current) => [...current, { from: "bot", text: result.reply, action: result.action }]);
+      const result: { reply: string; action: Action; suggestions?: string[] } = await response.json();
+      setMessages((current) => [...current, { from: "bot", text: result.reply, action: result.action, suggestions: result.suggestions }]);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not reach the assistant.");
     } finally {
@@ -77,9 +77,24 @@ export default function AssistantWidget() {
           {STARTERS.map((starter) => <button key={starter} type="button" onClick={() => void send(starter)}
             className="block w-full rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-left text-xs font-semibold text-orange-800 hover:bg-orange-100">{starter}</button>)}
         </div>}
-        {messages.map((message, index) => <div key={index} className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${message.from === "me" ? "ml-auto bg-orange-600 text-white" : "bg-slate-100 text-slate-800"}`}>
-          <p className="whitespace-pre-wrap">{message.text}</p>
-          {message.action?.type === "link" && <Link href={message.action.href} className="mt-2 inline-block rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-orange-700 shadow-sm">{message.action.label} →</Link>}
+        {messages.map((message, index) => <div key={index}>
+          <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${message.from === "me" ? "ml-auto bg-orange-600 text-white" : "bg-slate-100 text-slate-800"}`}>
+            <p className="whitespace-pre-wrap">{message.text}</p>
+            {message.action?.type === "link" && <Link href={message.action.href} className="mt-2 inline-block rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-orange-700 shadow-sm">{message.action.label} →</Link>}
+          </div>
+          {/* Only on the most recent bot message -- these are "what to ask
+              next" shortcuts, not something worth repeating under every old
+              greeting still sitting in the scrollback. */}
+          {message.from === "bot" && message.suggestions && index === messages.length - 1 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {message.suggestions.map((suggestion) => (
+                <button key={suggestion} type="button" disabled={sending} onClick={() => void send(suggestion)}
+                  className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-800 hover:bg-orange-100 disabled:opacity-50">
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          )}
         </div>)}
         {sending && <p className="text-xs text-slate-400">Thinking…</p>}
         {error && <p role="alert" className="text-xs text-red-600">{error}</p>}

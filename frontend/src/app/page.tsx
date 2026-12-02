@@ -575,7 +575,8 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen p-3 sm:p-5 md:p-8 pb-28 lg:pb-8">
+    <main className="marketplace min-h-screen p-3 sm:p-5 md:p-8 pb-28 lg:pb-8">
+      <a href="#campus-stalls" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:bg-white focus:p-4">Skip to campus stalls</a>
       {toastMessage && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md animate-slide-up">
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-900/95 px-4 py-3 text-white shadow-2xl backdrop-blur-md border border-slate-700">
@@ -608,7 +609,8 @@ export default function Home() {
             </div>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <nav aria-label="Marketplace navigation" className="marketplace-navigation flex flex-wrap items-center gap-2 sm:gap-3">
+            <Link href="/orders" className="rounded-xl bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">My orders</Link>
             <Link href="/events" className="rounded-xl bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800">Events</Link>
             <Link href="/about" className="rounded-xl bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">About us</Link>
             {signedIn && (
@@ -672,7 +674,7 @@ export default function Home() {
                 Log out
               </button>
             )}
-          </div>
+          </nav>
         </header>
 
         {errorMessage && (
@@ -755,7 +757,11 @@ export default function Home() {
         </section>}
 
         <div className="grid grid-cols-1 items-start gap-6 ">
-          <section className="min-w-0 space-y-4">
+          <section aria-labelledby="campus-stalls" className="min-w-0 space-y-4">
+            <div className="rounded-2xl bg-white/90 p-5">
+              <h2 id="campus-stalls" tabIndex={-1} className="text-xl font-bold text-slate-900">Browse campus stalls</h2>
+              <p className="mt-1 text-sm text-slate-600">Choose a stall, explore its menu and pick a collection slot at checkout.</p>
+            </div>
             {merchants.filter(m => !eventMerchantIds.includes(m.id)).length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
                 No stalls are available right now.

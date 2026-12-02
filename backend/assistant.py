@@ -47,13 +47,25 @@ MENUS = {
     "guest": "Sign in to ask about your own orders -- I can still tell you what's popular, what's cheap, or how pickup/payment/refunds work.",
 }
 
+# Tappable follow-ups shown with the greeting/fallback reply -- lets someone
+# who just typed "hi" (or "hola", or anything else that matched no rule
+# above, in any language) continue with a tap instead of having to think of
+# a question to type.
+SUGGESTIONS = {
+    "customer": ["What's popular?", "What's cheap?", "Any deals right now?", "How does pickup work?"],
+    "merchant": ["How are my sales today?", "What should I prepare?", "Any sold out items?", "How do I create a promotion?"],
+    "admin": ["Campus demand?", "Platform sales today?", "Any refunds waiting on me?"],
+    "guest": ["What's popular?", "What's cheap?", "Any deals right now?", "How does pickup work?"],
+}
+
 THANKS_PATTERN = re.compile(r"\b(thanks|thank you|thx|cheers|appreciate it)\b", re.IGNORECASE)
 WHOAMI_PATTERN = re.compile(r"\b(my name|who am i)\b", re.IGNORECASE)
 DIETARY_WORDS = ["halal", "vegetarian", "vegan", "gluten-free", "gluten free"]
 
 
 def _greeting(role: str) -> dict:
-    return {"reply": f"Hi! {MENUS.get(role, MENUS['guest'])}", "action": None}
+    return {"reply": f"Hey there! {MENUS.get(role, MENUS['guest'])}", "action": None,
+            "suggestions": SUGGESTIONS.get(role, SUGGESTIONS["guest"])}
 
 
 def _thanks() -> dict:

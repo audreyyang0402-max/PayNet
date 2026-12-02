@@ -42,8 +42,42 @@ body::before {
   inset: 0;
   z-index: -1;
   background: url("/payvolution-events.png") center / cover no-repeat fixed;
-  opacity: 0.2;
+  opacity: 0.05;
   pointer-events: none;
+}
+
+.marketplace-navigation > a,
+.marketplace-navigation > button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marketplace :is(a, button, input, select):focus-visible {
+  outline: 3px solid #c2410c;
+  outline-offset: 3px;
+}
+
+#campus-stalls { scroll-margin-top: 24px; }
+
+@media (max-width: 639px) {
+  .marketplace-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 12px;
+  }
+  .marketplace-navigation > * { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketplace *, .marketplace *::before, .marketplace *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ── Scrollbar hide utility ────────────────────────────────── */
