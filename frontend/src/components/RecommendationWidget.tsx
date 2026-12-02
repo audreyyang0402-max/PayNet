@@ -5,8 +5,7 @@ import { BACKEND_URL } from "@/lib/backend-url";
 import { isDisplayableFood } from "@/lib/menu-visibility";
 import { customerPrice, offerIsActive } from "@/lib/promotions";
 import { EMPTY_FILTERS, matchesFilters, metadata, type DiscoveryItem, type DiscoveryMerchant, type MenuFilters } from "@/lib/menu-filters";
-import { parseMenuDescription, getMenuCustomizationPolicy } from "@/lib/menu-customizations";
-import OfferPrice from "./OfferPrice";
+import { getMenuCustomizationPolicy } from "@/lib/menu-customizations";
 
 // "RM5 & Below" was dropped -- feedback was that it isn't actually a price
 // point campus customers shop by, so it wasn't earning its spot as a tab.
@@ -18,7 +17,7 @@ const TABS = [
 ];
 const control = "rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100";
 
-export default function RecommendationWidget({ items, merchants, onViewItem, onAddToCart, loading }: {
+export default function RecommendationWidget({ items, merchants, onViewItem, loading }: {
   items: DiscoveryItem[]; merchants: DiscoveryMerchant[]; onViewItem?: (item: DiscoveryItem) => void;
   onAddToCart: (item: DiscoveryItem) => void; loading: boolean;
 }) {
@@ -138,23 +137,13 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
       {!loading && filtered.length > 0 && <>
         <p className="text-xs text-slate-500">Swipe or scroll sideways to explore dishes.</p>
         <div role="region" aria-label="Recommended dishes" tabIndex={0} className="menu-scrollbar flex snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain px-1 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-orange-600">
-          {filtered.slice(0, visibleCount).map((item) => <article key={item.id} className="flex w-[min(440px,92%)] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <button type="button" onClick={() => onViewItem?.(item)} aria-label={`View ${item.name}`} className="w-[30%] shrink-0 bg-orange-50 focus-visible:outline-2 focus-visible:outline-orange-600">
-              {item.image_url ? <img src={item.image_url.startsWith("/") ? BACKEND_URL + item.image_url : item.image_url} alt={item.name} loading="lazy" className="h-full min-h-40 w-full object-cover" /> : <span className="px-2 text-xs text-orange-800">View dish</span>}
-            </button>
-            <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
-              <button type="button" onClick={() => onViewItem?.(item)} className="text-left focus-visible:outline-2 focus-visible:outline-orange-600">
-                <span className="block truncate text-xs font-semibold text-orange-700">{merchants.find((m) => m.id === item.merchant_id)?.name || "Campus stall"}</span>
-                <span className="mt-1 block text-sm font-bold text-slate-900">{item.name}</span>
-                <span className="mt-1 block line-clamp-2 text-xs leading-relaxed text-slate-500">{parseMenuDescription(item.description).description || "View dish details and options."}</span>
-              </button>
-              <div className="mt-2 flex flex-wrap gap-1">
-                {offerIsActive(item.promotion) && <span className="max-w-full truncate rounded-md bg-orange-50 px-2 py-1 text-[10px] font-semibold text-orange-800">{item.promotion!.name}</span>}
-                {ranked.has(item.id) && <span className="rounded-md bg-slate-50 px-2 py-1 text-[10px] text-slate-600">{ranked.get(item.id)} ordered recently</span>}
-              </div>
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3"><OfferPrice item={item} /><button type="button" onClick={() => onAddToCart(item)} aria-label={`Customise ${item.name}`} className="min-h-11 rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white hover:bg-orange-700">Customise</button></div>
-            </div>
-          </article>)}
+          {filtered.slice(0, visibleCount).map((item) => <button key={item.id} type="button" onClick={() => onViewItem?.(item)} aria-label={`View details for ${item.name}`} className="flex h-28 w-[min(360px,92%)] shrink-0 snap-start items-center overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:border-orange-300 focus-visible:outline-2 focus-visible:outline-orange-600">
+            {item.image_url ? <img src={item.image_url.startsWith("/") ? BACKEND_URL + item.image_url : item.image_url} alt="" loading="lazy" className="h-28 w-24 shrink-0 object-cover" /> : <span aria-hidden="true" className="flex h-28 w-24 shrink-0 items-center justify-center bg-orange-50 text-2xl">🍽️</span>}
+            <span className="min-w-0 flex-1 px-4 py-3">
+              <span className="block max-h-16 overflow-hidden text-sm font-bold leading-5 text-slate-900">{item.name}</span>
+              <span className="mt-1 block truncate text-xs font-medium text-orange-700">{merchants.find((m) => m.id === item.merchant_id)?.name || "Campus stall"}</span>
+            </span>
+          </button>)}
         </div>
       </>}
       {!loading && filtered.length > visibleCount && <button type="button" onClick={() => setVisibleCount((count) => count + 6)} className="mx-auto block rounded-xl border border-orange-200 bg-orange-50 px-6 py-3 text-sm font-semibold text-orange-800 hover:bg-orange-100">Show more</button>}

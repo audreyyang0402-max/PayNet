@@ -240,11 +240,11 @@ export default function AdminUsersPage() {
                           <div className="text-red-400 mt-0.5">Deleted {new Date(u.deleted_at).toLocaleDateString()}</div>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right space-x-2">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
                         {u.is_deleted ? (
                           <span className="text-xs text-gray-400 italic">Account deleted</span>
                         ) : (
-                          <>
+                          <div className="inline-flex flex-nowrap items-center justify-end gap-2">
                             <button
                               onClick={() => openRoleModal(u)}
                               className="px-3 py-1 bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-semibold rounded-lg transition"
@@ -259,7 +259,7 @@ export default function AdminUsersPage() {
                                 Delete
                               </button>
                             )}
-                          </>
+                          </div>
                         )}
                       </td>
                     </tr>
