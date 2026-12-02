@@ -91,11 +91,21 @@ export default function AssistantWidget() {
       </form>
     </div>}
     <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Open assistant"
-      className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-orange-600 text-2xl text-white shadow-xl transition hover:bg-orange-700">
-      {open ? "×" : (
-        // Same brand mark as the header logo, not a generic emoji -- so the
-        // launcher reads as "Payvolution" at a glance instead of a stock chat icon.
-        <img src="/payvolution-events.png" alt="" className="h-full w-full scale-150 object-cover object-top" />
+      className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl ring-4 ring-white/40 transition hover:scale-105 hover:shadow-2xl">
+      {open ? (
+        <span className="text-2xl leading-none">×</span>
+      ) : (
+        // Chat bubble + spark, the common "AI assistant" mark -- not a flat
+        // emoji and not a crop of the festival poster, but still reads as
+        // "this app's assistant" rather than a generic messaging icon. Same
+        // gradient as the panel header above, so opening it feels like one
+        // continuous piece rather than two unrelated styles.
+        <svg viewBox="0 0 24 24" fill="none" className="h-7 w-7" aria-hidden="true">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5v-8Z"
+            fill="white" fillOpacity="0.95" />
+          <path d="M14.3 6.2c.6 1.7 1 2.1 2.7 2.7-1.7.6-2.1 1-2.7 2.7-.6-1.7-1-2.1-2.7-2.7 1.7-.6 2.1-1 2.7-2.7Z"
+            fill="#F59E0B" />
+        </svg>
       )}
     </button>
   </div>;
