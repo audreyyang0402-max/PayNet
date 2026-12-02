@@ -590,6 +590,7 @@ class DailyStockInput(BaseModel):
 
 class AssistantQuestion(BaseModel):
     message: str = Field(min_length=1, max_length=300)
+    search_context: Optional[str] = Field(default=None, max_length=300)
 
 
 class ConversationMessageInput(BaseModel):
@@ -1732,7 +1733,7 @@ async def ask_assistant(payload: AssistantQuestion, db: AsyncSession = Depends(g
     order) comes back as a link to the existing guarded form instead.
     """
     from assistant import answer
-    return await answer(db, current_user, payload.message.strip())
+    return await answer(db, current_user, payload.message.strip(), payload.search_context)
 
 
 async def _merchant_for(db: AsyncSession, user: User) -> Optional[Merchant]:

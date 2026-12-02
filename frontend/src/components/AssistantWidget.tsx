@@ -22,6 +22,7 @@ export default function AssistantWidget() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [searchContext, setSearchContext] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { cart } = useCart();
@@ -42,13 +43,14 @@ export default function AssistantWidget() {
       const response = await fetch(`${BACKEND_URL}/assistant/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({ message: trimmed, search_context: searchContext }),
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(typeof body?.detail === "string" ? body.detail : "Could not reach the assistant.");
       }
-      const result: { reply: string; action: Action; suggestions?: string[] } = await response.json();
+      const result: { reply: string; action: Action; suggestions?: string[]; search_context?: string } = await response.json();
+      setSearchContext(result.search_context ?? null);
       setMessages((current) => [...current, { from: "bot", text: result.reply, action: result.action, suggestions: result.suggestions }]);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not reach the assistant.");
@@ -73,13 +75,13 @@ export default function AssistantWidget() {
   return <div className={`fixed right-4 z-40 flex flex-col items-end sm:right-6 ${cartBarVisible ? "bottom-24" : "bottom-4 sm:bottom-6"}`}>
     {open && <div className="mb-3 flex h-[28rem] w-[20rem] flex-col overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-2xl sm:w-[22rem]">
       <div className="flex items-center justify-between bg-gradient-to-r from-orange-600 to-amber-500 px-4 py-3 text-white">
-        <div><p className="text-sm font-bold">Campus Express Lane Assistant</p><p className="text-[11px] text-orange-50">Answers from live data, not a chatbot guess.</p></div>
+        <div><p className="text-sm font-bold">Campus Express Lane Assistant</p><p className="text-[11px] text-orange-50">Menu search, pickup guidance and order help.</p></div>
         <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold">×</button>
       </div>
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-3">
         {messages.length === 0 && <div className="space-y-2">
-          <p className="text-xs text-slate-500">Try asking:</p>
-          {STARTERS.map((starter) => <button key={starter} type="button" onClick={() => void send(starter)}
+          <p className="text-xs text-slate-500">Tell me a dish, dietary preference or budget. Try “vegetarian under RM10”, then “what about under RM8?”</p>
+          {STARTERS.map((starter) => <button key={starter} type="button" disabled={sending} onClick={() => void send(starter)}
             className="block w-full rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-left text-xs font-semibold text-orange-800 hover:bg-orange-100">{starter}</button>)}
         </div>}
         {messages.map((message, index) => <div key={index}>
@@ -104,6 +106,7 @@ export default function AssistantWidget() {
         {sending && <p className="text-xs text-slate-400">Thinking…</p>}
         {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
       </div>
+      {messages.length > 0 && <button type="button" disabled={sending} onClick={() => { setMessages([]); setSearchContext(null); setError(""); setInput(""); }} className="self-end px-3 py-1 text-xs text-slate-500 disabled:opacity-50">Start a new conversation</button>}
       <form onSubmit={(e) => { e.preventDefault(); void send(input); }} className="flex items-center gap-2 border-t border-slate-100 p-2.5">
         <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask something…" maxLength={300}
           className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-orange-500" />

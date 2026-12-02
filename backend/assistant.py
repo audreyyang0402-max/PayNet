@@ -62,6 +62,34 @@ THANKS_PATTERN = re.compile(r"\b(thanks|thank you|thx|cheers|appreciate it)\b", 
 WHOAMI_PATTERN = re.compile(r"\b(my name|who am i)\b", re.IGNORECASE)
 DIETARY_WORDS = ["halal", "vegetarian", "vegan", "gluten-free", "gluten free"]
 
+BUDGET_PATTERN = re.compile(r"\b(?:under|below|less than|up to|at most|budget(?: of)?)\s*(?:rm\s*)?\d+(?:\.\d{1,2})?\b|\brm\s*\d+(?:\.\d{1,2})?\b")
+
+
+def _followup_query(message: str, previous_query: Optional[str]) -> str:
+    """Carry only search text, never identity, permissions or database results."""
+    if not previous_query or not re.match(r"^(?:and\b|also\b|what about\b|how about\b|only\b|instead\b)", message):
+        return message
+    previous = previous_query.lower()[:300]
+    if BUDGET_PATTERN.search(message):
+        previous = BUDGET_PATTERN.sub("", previous)
+    if re.search(r"\b(vegetarian|vegan|halal|gluten[ -]?free)\b", message) and "instead" in message:
+        previous = re.sub(r"\b(vegetarian|vegan|halal|gluten[ -]?free)\b", "", previous)
+    return (previous + " " + re.sub(r"^(?:and|also|what about|how about|only|instead)\s*", "", message))[:300]
+
+
+def _campus_help(message: str) -> Optional[dict]:
+    topics = [
+        (r"\b(allerg\w*|peanut|nut.free)\b", "I can't verify allergen safety from menu labels. Contact the merchant about ingredients and cross-contact before ordering; a vegetarian or halal label does not establish allergen safety.", "/messages", "Contact a merchant"),
+        (r"\b(back.to.back|in a hurry|short break|late for class|only .*minutes)\b", "For a short break, check an available pickup slot before ordering and wait for the merchant's ready status before collecting. I can't guarantee preparation time or that you'll make your next class. If timing is tight, confirm with the stall first.", "/", "Check menus and pickup options"),
+        (r"\b(budget tracker|track.*spend|spending|spent)\b", "The budget tracker helps you review spending recorded through this platform. It doesn't know about purchases made elsewhere. You can also ask me for meals under a specific amount, such as RM8.", "/profile#spending-tracker", "Open spending tracker"),
+        (r"\b(contact|support|human|report a problem|complaint)\b", "For help with an order, open your orders and message the stall. For a platform issue, open Messages and choose Contact Payvolution support. Don't share passwords or verification codes.", "/messages", "Open Messages"),
+        (r"\b(how (?:do i|to) (?:order|pre.order)|first time|how.*website work)\b", "Browse a merchant's menu, choose your items and an available pickup slot, then follow checkout. Pay using the merchant's QR instructions and upload your receipt for verification. Check order updates and collect when the stall marks it ready.", "/", "Browse menus"),
+    ]
+    for pattern, reply, href, label in topics:
+        if re.search(pattern, message):
+            return {"reply": reply, "action": {"type": "link", "href": href, "label": label}}
+    return None
+
 
 def _greeting(role: str) -> dict:
     return {"reply": f"Hey there! {MENUS.get(role, MENUS['guest'])}", "action": None,
@@ -95,9 +123,13 @@ async def _customer_search(db: AsyncSession, message: str) -> dict:
     if budget is None and re.search(r"\b(cheap|affordable|budget|value)\b", message):
         budget = 10
     # Match actual menu words, rather than guessing dishes or dietary suitability.
-    stop = set("i im i'm am want need looking for find show me some a an the any have do you can could please recommend food meal meals something to eat under below less than up at most budget of rm cheap affordable value halal vegetarian vegan gluten free and or with options dishes thanks thank".split())
+    stop = set("i im i'm am want need looking for find show me some a an the any have do you can could please recommend food meal meals something to eat under below less than up at most budget of rm cheap affordable value halal vegetarian vegan gluten free and or with options dishes thanks thank what about how only also instead today now right available lah bro hungry ringgit".split())
     terms = [word for word in re.findall(r"[a-z]+", message)
              if word not in stop and word not in ("what", "whats", "is", "there", "get", "buy")]
+    if re.search(r"\b(without|except|exclude|no|not)\b", message):
+        return {"reply": "I can't reliably apply ingredient exclusions yet. Please check ingredients with the merchant. For dietary searches, you can ask for merchant-tagged vegan, vegetarian, halal or gluten-free options.", "action": None}
+    if "or" in message.split():
+        return {"reply": "Please search one alternative at a time, such as 'find chicken under RM10', then 'find rice under RM10'. I combine requirements in a single search.", "action": None}
     rows = (await db.execute(
         select(MenuItem, Merchant.name).join(Merchant, Merchant.id == MenuItem.merchant_id)
         .where(MenuItem.is_available == True, Merchant.is_active == True,
@@ -108,7 +140,7 @@ async def _customer_search(db: AsyncSession, message: str) -> dict:
         price = float(item.price)
         if budget is not None and (price > budget if inclusive else price >= budget):
             continue
-        tag = re.search(r"\[Dietary:\s*([^\]]+)\]", item.description or "", re.IGNORECASE)
+        tag = re.search(r"(?:\[|\|)\s*Dietary:\s*([^|\]]+)", item.description or "", re.IGNORECASE)
         labels = {x.strip().lower().replace(" ", "-") for x in tag[1].split(",")} if tag else set()
         if any(word not in labels for word in dietary):
             continue
@@ -120,11 +152,13 @@ async def _customer_search(db: AsyncSession, message: str) -> dict:
         matches.append((price, item.name, merchant))
     if not matches:
         return {"reply": "I couldn't find an available menu item matching all those requirements. Try a different dish, a higher budget, or browse the menus. Dietary searches use merchant labels only.",
-                "action": {"type": "link", "href": "/", "label": "Browse menus"}}
+                "action": {"type": "link", "href": "/", "label": "Browse menus"},
+                "search_context": message, "suggestions": ["What about up to RM15?", "How does pickup work?"]}
     listed = "\n".join(f"• {name} — RM{price:.2f} ({merchant})" for price, name, merchant in sorted(matches)[:5])
     note = "\nDietary labels are supplied by merchants; confirm ingredients and allergens with the stall." if dietary else ""
     return {"reply": f"Available menu matches, lowest price first:\n{listed}{note}",
-            "action": {"type": "link", "href": "/", "label": "Browse menus"}}
+            "action": {"type": "link", "href": "/", "label": "Browse menus"},
+            "search_context": message, "suggestions": ["Only vegetarian", "What about under RM8?", "How does pickup work?"]}
 
 
 async def _customer_popular(db: AsyncSession) -> dict:
@@ -318,13 +352,16 @@ RULES: list[tuple[str, re.Pattern, str]] = [
 ]
 
 
-async def answer(db: AsyncSession, user: Optional[User], message: str) -> dict:
+async def answer(db: AsyncSession, user: Optional[User], message: str, previous_query: Optional[str] = None) -> dict:
     role = user.role if user and user.role in ("customer", "merchant", "admin") else "guest"
     # A guest still gets the customer-flavoured rules (popular/value/deals/FAQ);
     # only the sign-in-required ones (order status) check the role themselves.
     effective_role = role if role != "guest" else "customer"
 
     message = message.lower().replace("’", "'").strip()
+    help_reply = _campus_help(message)
+    if help_reply:
+        return help_reply
     if re.fullmatch(r"(?:thanks|thank you|thx|cheers|appreciate it)[!. ]*", message):
         return _thanks()
 
@@ -338,12 +375,16 @@ async def answer(db: AsyncSession, user: Optional[User], message: str) -> dict:
             return {"reply": f"You're signed in as {user.name}.", "action": None}
         return {"reply": "You're not signed in right now.", "action": {"type": "link", "href": "/login", "label": "Sign in"}}
 
+    search_message = _followup_query(message, previous_query)
+    if effective_role == "customer" and search_message != message:
+        return await _customer_search(db, search_message)
+
     matched = next((intent for rule_role, pattern, intent in RULES
                     if rule_role == effective_role and pattern.search(message)), None)
 
     if effective_role == "customer" and matched not in ("order_status", "faq_pickup", "faq_payment", "faq_refund"):
         budget, _, dietary = _menu_filters(message)
-        if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me)\b", message):
+        if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me|hungry)\b", message):
             return await _customer_search(db, message)
 
     if matched is None:

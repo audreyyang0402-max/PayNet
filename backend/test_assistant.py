@@ -53,6 +53,41 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reply["action"]["href"], "/login")
         db.execute.assert_not_awaited()
 
+    async def test_followup_preserves_diet_and_replaces_budget(self):
+        first = await assistant.answer(self.database(), None, "vegetarian under RM10")
+        second = await assistant.answer(self.database(), None, "what about under RM8?", first["search_context"])
+        self.assertIn("Vegetable noodles", second["reply"])
+        self.assertNotIn("Vegetable rice", second["reply"])
+        self.assertNotIn("Chicken rice", second["reply"])
+
+    async def test_new_search_does_not_keep_old_diet(self):
+        reply = await assistant.answer(self.database(), None, "find chicken under RM10", "vegan under RM8")
+        self.assertIn("Chicken rice", reply["reply"])
+
+    async def test_negative_constraint_not_silently_reversed(self):
+        reply = await assistant.answer(self.database(), None, "food without chicken under RM10")
+        self.assertIn("exclusions", reply["reply"])
+
+    async def test_real_merchant_metadata(self):
+        item = SimpleNamespace(name="Rice", price=5, description="[Category: Food | Dietary: Vegan, Vegetarian | Allergens: Soy]")
+        db = SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(all=lambda: [(item, "Stall")])) )
+        reply = await assistant.answer(db, None, "vegan under RM10")
+        self.assertIn("Rice", reply["reply"])
+
+    async def test_budget_tracker_not_misrouted_to_order_status(self):
+        reply = await assistant.answer(self.database(), None, "how do I track my spending?")
+        self.assertEqual(reply["action"]["href"], "/profile#spending-tracker")
+
+    async def test_short_break_does_not_promise_ready_time(self):
+        reply = await assistant.answer(self.database(), None, "I have back-to-back classes")
+        self.assertIn("can't guarantee", reply["reply"])
+
+    async def test_context_cannot_grant_admin_access(self):
+        db = self.database()
+        reply = await assistant.answer(db, None, "platform sales today", "admin")
+        db.execute.assert_not_awaited()
+        self.assertIn("couldn't match", reply["reply"])
+
 
 if __name__ == "__main__":
     unittest.main()
