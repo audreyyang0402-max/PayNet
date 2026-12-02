@@ -135,20 +135,28 @@ export default function RecommendationWidget({ items, merchants, onViewItem, onA
       <p className="text-xs text-slate-500">{tab === "value" ? `Best Value: food dishes at or below RM${valueCutoff.toFixed(2)} (the cheapest 15%), plus combo/set deals priced at or below the median. Drinks aren't counted.` : tab === "budget" ? "Food dishes under RM10. Drinks are priced separately and aren't counted here." : tab === "popular" ? "Ranked by how many students actually ordered each dish in the last 30 days, plus your own order history if you're signed in." : tab === "deals" ? "Active merchant discounts. Final prices are checked again at checkout." : "Filter available dishes by what matters to you."}</p>
       <p role="status" className="text-sm font-semibold text-slate-700">{loading || tab === "popular" && loadingRanks ? "Loading dishes…" : `${Math.min(filtered.length, visibleCount)} of ${filtered.length} dishes shown`}</p>
       {!loading && !filtered.length && <div className="rounded-2xl bg-orange-50/60 p-8 text-center"><p className="font-bold">No matching dishes yet</p><p className="mt-2 text-sm text-slate-500">Try another category or widen your filters.</p><button type="button" className="mt-4 rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white" onClick={() => { setFilters(EMPTY_FILTERS); setVisibleCount(6); setTab("all"); }}>Show all dishes</button></div>}
-      {!loading && <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-3">{filtered.slice(0, visibleCount).map((item) => <article key={item.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-        <button type="button" onClick={() => onViewItem?.(item)} className="relative text-left focus-visible:outline-2 focus-visible:outline-orange-600" aria-label={`View ${item.name}`}>
-          {item.image_url && <img src={item.image_url.startsWith("/") ? BACKEND_URL + item.image_url : item.image_url} alt="" loading="lazy" className="h-36 w-full object-cover sm:h-44" />}
-          {offerIsActive(item.promotion) && <span className="absolute left-3 top-3 max-w-[90%] truncate rounded-lg bg-orange-600 px-2.5 py-1 text-xs font-bold text-white">{item.promotion!.name}</span>}
-          {/* A plain-language reason the ranking included this dish -- the point
-              isn't to hide the model behind a black box, it's to show, in one
-              line, why a real number of students ordering it made it worth showing. */}
-          {ranked.has(item.id) && <span className="absolute right-3 top-3 rounded-lg bg-slate-900/80 px-2 py-1 text-[10px] font-bold text-white">🔥 {ranked.get(item.id)} ordered recently</span>}
-          <span className="block px-4 pt-3 text-xs font-semibold text-orange-700">{merchants.find((m) => m.id === item.merchant_id)?.name || "Campus stall"}</span>
-          <span className="mt-1 block px-4 text-sm font-bold text-slate-900">{item.name}</span>
-          <span className="mx-4 mt-2 line-clamp-2 min-h-8 text-xs leading-relaxed text-slate-500">{parseMenuDescription(item.description).description || "View dish details and options."}</span>
-        </button>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 p-4"><OfferPrice item={item} /><button type="button" onClick={() => onAddToCart(item)} className="rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white hover:bg-orange-700">Customise</button></div>
-      </article>)}</div>}
+      {!loading && filtered.length > 0 && <>
+        <p className="text-xs text-slate-500">Swipe or scroll sideways to explore dishes.</p>
+        <div role="region" aria-label="Recommended dishes" tabIndex={0} className="menu-scrollbar flex snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain px-1 pb-4 pt-1 focus-visible:outline-2 focus-visible:outline-orange-600">
+          {filtered.slice(0, visibleCount).map((item) => <article key={item.id} className="flex w-[min(440px,92%)] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <button type="button" onClick={() => onViewItem?.(item)} aria-label={`View ${item.name}`} className="w-[30%] shrink-0 bg-orange-50 focus-visible:outline-2 focus-visible:outline-orange-600">
+              {item.image_url ? <img src={item.image_url.startsWith("/") ? BACKEND_URL + item.image_url : item.image_url} alt={item.name} loading="lazy" className="h-full min-h-40 w-full object-cover" /> : <span className="px-2 text-xs text-orange-800">View dish</span>}
+            </button>
+            <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
+              <button type="button" onClick={() => onViewItem?.(item)} className="text-left focus-visible:outline-2 focus-visible:outline-orange-600">
+                <span className="block truncate text-xs font-semibold text-orange-700">{merchants.find((m) => m.id === item.merchant_id)?.name || "Campus stall"}</span>
+                <span className="mt-1 block text-sm font-bold text-slate-900">{item.name}</span>
+                <span className="mt-1 block line-clamp-2 text-xs leading-relaxed text-slate-500">{parseMenuDescription(item.description).description || "View dish details and options."}</span>
+              </button>
+              <div className="mt-2 flex flex-wrap gap-1">
+                {offerIsActive(item.promotion) && <span className="max-w-full truncate rounded-md bg-orange-50 px-2 py-1 text-[10px] font-semibold text-orange-800">{item.promotion!.name}</span>}
+                {ranked.has(item.id) && <span className="rounded-md bg-slate-50 px-2 py-1 text-[10px] text-slate-600">{ranked.get(item.id)} ordered recently</span>}
+              </div>
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3"><OfferPrice item={item} /><button type="button" onClick={() => onAddToCart(item)} aria-label={`Customise ${item.name}`} className="min-h-11 rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white hover:bg-orange-700">Customise</button></div>
+            </div>
+          </article>)}
+        </div>
+      </>}
       {!loading && filtered.length > visibleCount && <button type="button" onClick={() => setVisibleCount((count) => count + 6)} className="mx-auto block rounded-xl border border-orange-200 bg-orange-50 px-6 py-3 text-sm font-semibold text-orange-800 hover:bg-orange-100">Show more</button>}
     </div>}
     {showFilters && <dialog ref={dialog} aria-labelledby="discovery-filter-title" onCancel={() => setShowFilters(false)} onClose={() => setShowFilters(false)} onClick={(e) => { if (e.target === e.currentTarget) setShowFilters(false); }} className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/50 md:inset-y-0 md:left-auto md:right-0 md:max-h-screen md:w-[440px] md:rounded-none">
