@@ -23,6 +23,14 @@ interface OrderDetail {
   rejection_reason?: string | null;
   rejection_note?: string | null;
   refund?: RefundCase | null;
+  payment_reference?: string | null;
+  pickup_estimate?: {
+    expected_ready_at: string;
+    minutes_after_slot: number;
+    verdict: "on_track" | "slightly_late" | "late";
+    method: "trained" | "stall_median" | "rule_of_thumb";
+    typical_error_min?: number | null;
+  } | null;
   items: Array<{
     id: string;
     name: string;
@@ -340,6 +348,23 @@ export default function OrderReceiptPage() {
                           </span>
                         )}
                       </p>
+                    );
+                  })()}
+                  {data.pickup_estimate && (() => {
+                    const est = data.pickup_estimate;
+                    const readyAt = new Date(est.expected_ready_at).toLocaleString("en-MY", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit" });
+                    const tone = est.verdict === "on_track" ? "text-emerald-700" : est.verdict === "slightly_late" ? "text-amber-700" : "text-red-700";
+                    const headline = est.verdict === "on_track"
+                      ? "On track for your pickup slot"
+                      : `Running about ${est.minutes_after_slot} min behind your slot`;
+                    const basis = est.method === "rule_of_thumb"
+                      ? "Early estimate based on how busy this slot is."
+                      : `Based on this stall's recent orders${est.typical_error_min != null ? `, usually within ${Math.max(1, Math.round(est.typical_error_min))} min` : ""}.`;
+                    return (
+                      <div className="mt-2 rounded-lg bg-white/70 px-3 py-2">
+                        <p className={`font-semibold ${tone}`}>⏱️ {headline}</p>
+                        <p className="text-xs text-gray-600">Expected ready around <strong>{readyAt}</strong>. {basis}</p>
+                      </div>
                     );
                   })()}
                 </div>

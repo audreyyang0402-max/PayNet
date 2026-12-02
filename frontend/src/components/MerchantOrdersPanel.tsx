@@ -2,7 +2,43 @@
 
 import { BACKEND_URL } from "@/lib/backend-url";
 import type { Dispatch, SetStateAction } from "react";
-import type { Order } from "@/lib/merchant-dashboard-types";
+import type { Order, ReceiptCheck, PickupEstimate } from "@/lib/merchant-dashboard-types";
+
+const RISK_META: Record<ReceiptCheck["risk"], { label: string; box: string; badge: string }> = {
+  high: { label: "High risk receipt", box: "border-red-300 bg-red-50", badge: "bg-red-600 text-white" },
+  medium: { label: "Check this receipt carefully", box: "border-amber-300 bg-amber-50", badge: "bg-amber-500 text-white" },
+  low: { label: "Receipt check passed", box: "border-emerald-200 bg-emerald-50", badge: "bg-emerald-600 text-white" },
+};
+
+function ReceiptCheckNote({ check, reference }: { check?: ReceiptCheck | null; reference?: string | null }) {
+  if (!check && !reference) return null;
+  const meta = check ? RISK_META[check.risk] : null;
+  return (
+    <div className={`mt-2 rounded-xl border p-3 text-xs ${meta ? meta.box : "border-stone-200 bg-stone-50"}`}>
+      <div className="flex flex-wrap items-center gap-2">
+        {meta && <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${meta.badge}`}>{meta.label}</span>}
+        {reference && <span className="font-mono text-stone-700">Ref: {reference}</span>}
+      </div>
+      {check && check.reasons.length > 0 && (
+        <ul className="mt-2 list-disc space-y-0.5 pl-4 text-stone-700">
+          {check.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+        </ul>
+      )}
+      <p className="mt-1.5 text-[11px] text-stone-500">An automatic check, not a decision. Always confirm the amount in your banking app.</p>
+    </div>
+  );
+}
+
+function PickupEstimateChip({ estimate }: { estimate?: PickupEstimate | null }) {
+  if (!estimate || estimate.verdict === "on_track") return null;
+  const late = estimate.verdict === "late";
+  return (
+    <p className={`mt-1 rounded-md px-2 py-0.5 text-[11px] font-bold ${late ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}
+      title={`${estimate.slot_load} other order(s) within 15 min of this slot`}>
+      Likely ~{estimate.minutes_after_slot} min late
+    </p>
+  );
+}
 
 const ORDER_STATUS_META: Record<string, { label: string; badge: string; accent: string }> = {
   pending_verification: { label: "Verifying Payment", badge: "bg-amber-100 text-amber-800", accent: "border-l-amber-400" },
@@ -123,6 +159,7 @@ export default function MerchantOrdersPanel({
                     <p className="text-[11px] font-semibold text-orange-500">
                       {new Date(order.pickup_time).toLocaleString("en-MY", { timeZone: "Asia/Kuala_Lumpur", day: "2-digit", month: "short" })}
                     </p>
+                    <PickupEstimateChip estimate={order.pickup_estimate} />
                   </div>
                 )}
               </div>
@@ -163,6 +200,9 @@ export default function MerchantOrdersPanel({
                     <p className="text-stone-400">Tap to view full size</p>
                   </div>
                 </a>
+              )}
+              {(order.status === "pending_verification" || order.status === "pending") && (
+                <ReceiptCheckNote check={order.receipt_check} reference={order.payment_reference} />
               )}
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">

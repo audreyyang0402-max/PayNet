@@ -35,16 +35,16 @@ def _is_beverage(item: MenuItem) -> bool:
 
 
 FAQ = {
-    "pickup": "Orders are picked up at the time slot you chose at checkout -- show up around then. The stall marks your order ready; there's no separate queue number.",
+    "pickup": "Orders are picked up at the time slot you chose at checkout. Show up around then. The stall marks your order ready; there's no separate queue number.",
     "payment": "Checkout goes through DuitNow. You confirm the amount and pay from your bank app or e-wallet; the order shows as confirmed once that's verified.",
-    "refund": "If a merchant has to reject a paid order, a refund request opens on your account automatically -- it's reviewed and audited manually, never silently auto-approved.",
+    "refund": "If a merchant has to reject a paid order, a refund request opens on your account automatically. It's reviewed and audited manually, never silently auto-approved.",
 }
 
 MENUS = {
     "customer": "Ask me things like \"what's popular\", \"what's cheap\", \"anything halal/vegetarian\", \"any deals right now\", \"where's my order\", or \"how does pickup/payment/refund work\".",
     "merchant": "Ask me things like \"how are my sales today\", \"what should I prepare\", \"any sold out items\", or \"how do I create a promotion\".",
     "admin": "Ask me things like \"campus demand\", \"platform sales today\", or \"any refunds waiting on me\".",
-    "guest": "Sign in to ask about your own orders -- I can still tell you what's popular, what's cheap, or how pickup/payment/refunds work.",
+    "guest": "Sign in to ask about your own orders. I can still tell you what's popular, what's cheap, or how pickup/payment/refunds work.",
 }
 
 # Tappable follow-ups shown with the greeting/fallback reply -- lets someone
@@ -83,7 +83,7 @@ def _campus_help(message: str) -> Optional[dict]:
         (r"\b(back.to.back|in a hurry|short break|late for class|only .*minutes)\b", "For a short break, check an available pickup slot before ordering and wait for the merchant's ready status before collecting. I can't guarantee preparation time or that you'll make your next class. If timing is tight, confirm with the stall first.", "/", "Check menus and pickup options"),
         (r"\b(budget tracker|track.*spend|spending|spent)\b", "The budget tracker helps you review spending recorded through this platform. It doesn't know about purchases made elsewhere. You can also ask me for meals under a specific amount, such as RM8.", "/profile#spending-tracker", "Open spending tracker"),
         (r"\b(contact|support|human|report a problem|complaint)\b", "For help with an order, open your orders and message the stall. For a platform issue, open Messages and choose Contact Payvolution support. Don't share passwords or verification codes.", "/messages", "Open Messages"),
-        (r"\b(how (?:do i|to) (?:order|pre.order)|first time|how.*website work)\b", "Browse a merchant's menu, choose your items and an available pickup slot, then follow checkout. Pay using the merchant's QR instructions and upload your receipt for verification. Check order updates and collect when the stall marks it ready.", "/", "Browse menus"),
+        (r"\b(how (?:do i|can i|to) (?:place an? order|order|pre.order)|help (?:me|us)(?: to)? (?:order|buy|place an? order)|(?:can|could|would) you (?:order|buy)|(?:i want|i would like|i need) to (?:order food|place an? order)|first time|how.*website work)\b", "I can guide you through ordering. Open a stall, choose a dish and tap Customise to add it to your cart. Open Cart, choose an available pickup slot and follow checkout. Pay using the merchant's QR instructions and upload your receipt for verification. Check order updates and collect when the stall marks it ready.", "/", "Browse menus"),
     ]
     for pattern, reply, href, label in topics:
         if re.search(pattern, message):
@@ -92,7 +92,7 @@ def _campus_help(message: str) -> Optional[dict]:
 
 
 def _greeting(role: str) -> dict:
-    return {"reply": f"Hey there! {MENUS.get(role, MENUS['guest'])}", "action": None,
+    return {"reply": "Hey there! Tap a phrase below to get started.", "action": None,
             "suggestions": SUGGESTIONS.get(role, SUGGESTIONS["guest"])}
 
 
@@ -231,7 +231,7 @@ async def _customer_deals(db: AsyncSession) -> dict:
         .where(Promotion.starts_at <= now, Promotion.ends_at > now, Promotion.stopped_at.is_(None))
     )).all()
     if not rows:
-        return {"reply": "No active promotions right now -- check back later.", "action": None}
+        return {"reply": "No active promotions right now. Check back later.", "action": None}
     listed = "; ".join(f"{promo} on {item} ({merchant})" for promo, item, merchant in rows[:5])
     return {"reply": f"Active deals: {listed}.", "action": {"type": "link", "href": "/", "label": "Browse Deals & Discounts"}}
 
@@ -243,7 +243,7 @@ async def _customer_dietary(db: AsyncSession, message: str) -> dict:
     word = next((candidate for candidate in DIETARY_WORDS if candidate.replace("-", " ") in message.lower()
                 or candidate.replace(" ", "-") in message.lower()), None)
     if word is None:
-        return {"reply": "Which dietary need -- halal, vegetarian, vegan, or gluten-free?", "action": None}
+        return {"reply": "Which dietary need: halal, vegetarian, vegan, or gluten-free?", "action": None}
     label = "Gluten-Free" if "gluten" in word else word.capitalize()
     items = (await db.execute(
         select(MenuItem).join(Merchant, Merchant.id == MenuItem.merchant_id)
@@ -251,7 +251,7 @@ async def _customer_dietary(db: AsyncSession, message: str) -> dict:
                MenuItem.description.ilike(f"%Dietary:%{label}%"))
     )).scalars().all()
     if not items:
-        return {"reply": f"No dishes are currently tagged {label} -- that just means no merchant has marked one yet, not that none qualify.", "action": None}
+        return {"reply": f"No dishes are currently tagged {label}. That just means no merchant has marked one yet, not that none qualify.", "action": None}
     listed = "; ".join(item.name for item in items[:5])
     return {"reply": f"Tagged {label}: {listed}.", "action": {"type": "link", "href": "/", "label": "Browse the menu"}}
 
@@ -290,7 +290,7 @@ async def _merchant_prepare(db: AsyncSession, merchant: Merchant) -> dict:
     upcoming = sorted((row for row in planning["forecasts"] if row["expected"] is not None),
                       key=lambda row: (row["date"], -row["expected"]))
     if not upcoming:
-        return {"reply": "Not enough history yet to forecast your upcoming pickup days -- log a few daily food records first.",
+        return {"reply": "Not enough history yet to forecast your upcoming pickup days. Log a few daily food records first.",
                 "action": {"type": "link", "href": "/vendor/dashboard", "label": "Open Food Planning"}}
     next_date = upcoming[0]["date"]
     top_for_day = [row for row in upcoming if row["date"] == next_date][:3]
@@ -309,7 +309,7 @@ async def _merchant_sold_out(db: AsyncSession, merchant: Merchant) -> dict:
 
 def _merchant_promotion_help() -> dict:
     return {"reply": "Create one under Menu -> Deals & Discounts: pick a dish, a % or RM discount, and a "
-                     "start/end time. I won't schedule one for you from chat -- it changes real prices for "
+                     "start/end time. I won't schedule one for you from chat because it changes real prices for "
                      "real customers, so it needs your own confirmation on that form.",
             "action": {"type": "link", "href": "/vendor/menu", "label": "Open Deals & Discounts"}}
 
@@ -328,7 +328,7 @@ async def _admin_campus_demand(db: AsyncSession) -> dict:
     if overview["trending_down"]:
         row = overview["trending_down"][0]
         trend_bits.append(f"falling: {row['menu_item_name']} ({row['merchant_name']})")
-    trend_text = f" Notable trend -- {'; '.join(trend_bits)}." if trend_bits else ""
+    trend_text = f" Notable trend: {'; '.join(trend_bits)}." if trend_bits else ""
     return {"reply": f"Across {overview['merchants_included']} active stalls, expect about "
                      f"{round(top_day['expected_portions'])} orders on {top_day['date']}.{trend_text}",
             "action": {"type": "link", "href": "/admin/analytics", "label": "Open Platform Analytics"}}
@@ -387,13 +387,22 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
     effective_role = role if role != "guest" else "customer"
 
     message = message.lower().replace("’", "'").strip()
+    # Normalize everyday price wording before intent detection and dish matching.
+    message = re.sub(r"\b(cheaper|inexpensive|low[ -]cost|budget[ -]friendly|pocket[ -]friendly)\b", "cheap", message)
+    message = re.sub(r"\b(lowest|lower)\s+price\b", "cheapest", message)
+
     if re.search(r"\b(spend|spent|spending)\b", message) and re.search(r"\bthis month\b", message):
         return await _personal_totals(db, user, spending=True)
     if re.search(r"\borders?\b", message) and re.search(r"\b(how many|total|number of)\b", message) and re.search(r"\b(my|i|me)\b", message):
         if re.search(r"\b(today|month|week|year|completed)\b", message):
             return {"reply": "I can currently count all orders placed on your account across all time. Ask 'how many orders have I made?' or open your orders to review a specific period or status.", "action": {"type": "link", "href": "/orders", "label": "View orders"}}
         return await _personal_totals(db, user, spending=False)
-    if re.search(r"\b(human|real person|admin help|contact support|complaint|report a problem|not helpful|doesn't help|didn't help)\b", message):
+    wants_person = re.search(
+        r"\b(?:speak|talk|chat|connect|contact|reach|message|get|need|want)\b.{0,45}"
+        r"\b(?:admin|administrator|support|team|someone|somebody|person|agent|staff)\b",
+        message,
+    )
+    if wants_person or re.search(r"\b(human|real person|admin help|contact support|complaint|report a problem|not helpful|doesn't help|didn't help)\b", message):
         return {"reply": "This needs support from the team.", "action": None, "needs_support": True}
     help_reply = _campus_help(message)
     if help_reply:
@@ -426,6 +435,15 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
         budget, _, dietary = _menu_filters(message)
         if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me|hungry|cheapest|expensive|costliest|highest|lowest)\b", message):
             return await _customer_search(db, message)
+
+    if matched is None:
+        from assistant_intents import predict_intent
+        inferred = predict_intent(message)
+        if inferred == "support":
+            return {"reply": "This needs support from the team.", "action": None, "needs_support": True}
+        if inferred == "ordering_help":
+            return _campus_help("how to order")
+        matched = inferred
 
     if matched is None:
         if re.fullmatch(r"(?:hi|hello|hey|help|hi there|hello there)[!. ]*", message):

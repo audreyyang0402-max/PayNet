@@ -136,6 +136,16 @@ class Order(Base):
     pickup_service_date = Column(Date, nullable=True)  # retained if a completed slot is later removed
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+    # Lifecycle timestamps: the wait-time model learns from ready_at vs the slot.
+    receipt_submitted_at = Column(DateTime(timezone=True), nullable=True)
+    accepted_at = Column(DateTime(timezone=True), nullable=True)
+    ready_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Smart receipt checking (receipt_check.py). Shown to the stall and admins only.
+    receipt_sha256 = Column(String(64), nullable=True)
+    receipt_reference = Column(String(40), nullable=True)  # normalised bank/DuitNow reference typed by the customer
+    receipt_check = Column(JSON, nullable=True)
+
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
     customer = relationship("User", back_populates="orders")
 

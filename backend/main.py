@@ -45,6 +45,8 @@ from auth import hash_password, verify_password, create_access_token, get_curren
 from email_verification import check_code, normalize_email
 from email_service import send_order_ready_email
 from pickup_schedule import MYT as PICKUP_MYT, PickupSchedule, candidate_times, default_schedule, is_closed
+import receipt_check
+import wait_time
 
 logger = logging.getLogger(__name__)
 
@@ -2887,6 +2889,7 @@ async def create_order(
 async def submit_order_receipt(
     order_id: UUID,
     receipt_file: UploadFile = File(...),
+    payment_reference: Optional[str] = Form(None, max_length=80),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -2901,6 +2904,8 @@ async def submit_order_receipt(
     # Receipts go to a PRIVATE bucket; the customer, the stall and admins get short-lived links.
     order.transaction_ref = await upload_to_supabase(receipt_file, private=True)
     order.status = "pending_verification"
+    order.receipt_submitted_at = datetime.now(timezone.utc)
+    await run_receipt_check(db, order, receipt_file, payment_reference)
 
     try:
         await db.commit()
@@ -2915,6 +2920,95 @@ async def submit_order_receipt(
         await db.rollback()
         logger.exception("Database error submitting receipt")
         raise HTTPException(status_code=400, detail="Something went wrong. Please try again.")
+
+
+async def run_receipt_check(db: AsyncSession, order: Order, receipt_file: UploadFile, payment_reference: Optional[str]) -> None:
+    """Score the uploaded receipt for re-use / editing (receipt_check.py).
+    Best-effort: a failure here must never stop the customer's upload, the
+    stall simply sees no check on that order."""
+    try:
+        await receipt_file.seek(0)
+        image = receipt_check.fingerprint(await receipt_file.read(MAX_IMAGE_BYTES + 1))
+        reference = receipt_check.normalize_reference(payment_reference)
+        matches = [Order.receipt_sha256 == image["sha256"]]
+        if reference:
+            matches.append(Order.receipt_reference == reference)
+        earlier_rows = (await db.execute(
+            select(Order.id, Order.order_number, Order.merchant_id, Order.customer_id,
+                   Order.receipt_sha256, Order.receipt_reference)
+            .where(Order.id != order.id, or_(*matches))
+            .limit(20)
+        )).all()
+        earlier = [{
+            "order_label": (f"order {row.order_number or str(row.id)[:8].upper()}"
+                            if row.merchant_id == order.merchant_id else "an order at another stall"),
+            "sha256": row.receipt_sha256,
+            "reference": row.receipt_reference,
+            "same_customer": row.customer_id == order.customer_id,
+        } for row in earlier_rows]
+        rejections = (await db.execute(
+            select(func.count(Order.id)).where(
+                Order.customer_id == order.customer_id, Order.id != order.id,
+                Order.rejection_reason == "invalid_payment")
+        )).scalar() or 0
+        created_local = order.created_at.astimezone(MALAYSIA_TZ).replace(tzinfo=None) if order.created_at else None
+        result = receipt_check.assess(image, reference, earlier, rejections, created_local)
+        result["checked_at"] = datetime.now(timezone.utc).isoformat()
+        order.receipt_sha256 = image["sha256"]
+        order.receipt_reference = reference
+        order.receipt_check = result
+    except Exception:
+        logger.exception("Receipt check failed for order %s; continuing without it", order.id)
+
+
+# --- PICKUP WAIT-TIME PREDICTION (wait_time.py) ---
+
+WAIT_MODEL_TTL = timedelta(minutes=10)
+WAIT_MODEL_HISTORY_DAYS = 120
+_wait_models: dict[UUID, tuple[datetime, dict]] = {}
+
+
+async def stall_wait_model(db: AsyncSession, merchant_id: UUID) -> dict:
+    """Fit (or reuse a recent fit of) one stall's ready-vs-slot model.
+    Refitting is cheap but the customer order page polls every 15 seconds,
+    so the fit is kept for 10 minutes per stall."""
+    now = datetime.now(timezone.utc)
+    cached = _wait_models.get(merchant_id)
+    if cached and now - cached[0] < WAIT_MODEL_TTL:
+        return cached[1]
+    cutoff = now - timedelta(days=WAIT_MODEL_HISTORY_DAYS)
+    rows = (await db.execute(
+        select(Order.id, Order.status, Order.created_at, Order.ready_at, PickupSlot.time_slot,
+               func.coalesce(func.sum(OrderItem.quantity), 0).label("portions"))
+        .join(PickupSlot, Order.pickup_slot_id == PickupSlot.id)
+        .outerjoin(OrderItem, OrderItem.order_id == Order.id)
+        .where(Order.merchant_id == merchant_id, Order.created_at >= cutoff)
+        .group_by(Order.id, PickupSlot.time_slot)
+    )).all()
+    orders = [{"id": r.id, "status": r.status, "created_at": r.created_at, "ready_at": r.ready_at,
+               "slot_time": r.time_slot, "portions": int(r.portions)} for r in rows]
+    model = wait_time.fit(wait_time.training_rows(orders))
+    _wait_models[merchant_id] = (now, model)
+    return model
+
+
+async def live_slot_load(db: AsyncSession, merchant_id: UUID, order_id: UUID, slot_time: datetime) -> int:
+    """Other live orders at this stall booked within 15 minutes of the slot."""
+    return (await db.execute(
+        select(func.count(Order.id)).join(PickupSlot, Order.pickup_slot_id == PickupSlot.id).where(
+            Order.merchant_id == merchant_id, Order.id != order_id,
+            Order.status.in_(wait_time.LIVE_STATUSES),
+            PickupSlot.time_slot.between(slot_time - wait_time.LOAD_WINDOW, slot_time + wait_time.LOAD_WINDOW))
+    )).scalar() or 0
+
+
+@app.get("/merchants/me/wait-time-model")
+async def get_wait_time_model(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """How the stall's pickup-time predictions are made and how accurate they
+    were on orders the model had not seen (for the stall and for evaluation)."""
+    merchant = await require_own_merchant(db, current_user)
+    _wait_models.pop(merchant.id, None)
+    return await stall_wait_model(db, merchant.id)
 
 
 @app.get("/orders/{order_id}")
@@ -2954,6 +3048,18 @@ async def get_order(order_id: UUID, db: AsyncSession = Depends(get_db), current_
     if viewer_role == "merchant" and refund and refund.admin_approved_at is None:
         refund = None
 
+    pickup_estimate = None
+    if slot and order.status in ("pending_verification", "pending", "preparing"):
+        try:
+            pickup_estimate = wait_time.estimate(
+                await stall_wait_model(db, order.merchant_id),
+                status=order.status, slot_time=slot.time_slot, created_at=order.created_at,
+                portions=sum(item.quantity for item in order.items),
+                load=await live_slot_load(db, order.merchant_id, order.id, slot.time_slot),
+                now=datetime.now(timezone.utc))
+        except Exception:
+            logger.exception("Pickup estimate failed for order %s", order.id)
+
     return {
         "id": str(order.id),
         "merchant_id": str(order.merchant_id),
@@ -2968,6 +3074,10 @@ async def get_order(order_id: UUID, db: AsyncSession = Depends(get_db), current_
         "rejection_reason": order.rejection_reason,
         "rejection_note": order.rejection_note,
         "refund": serialize_refund(refund, viewer_role) if refund else None,
+        "payment_reference": order.receipt_reference,
+        # Risk flags are for the people verifying payment, never the customer.
+        "receipt_check": order.receipt_check if viewer_role != "customer" else None,
+        "pickup_estimate": pickup_estimate,
         "items": items_data
     }
 
@@ -3316,8 +3426,30 @@ async def list_merchant_orders(merchant_id: UUID, db: AsyncSession = Depends(get
         slot_rows = (await db.execute(select(PickupSlot.id, PickupSlot.time_slot).where(PickupSlot.id.in_(slot_ids)))).all()
         pickup_times = {str(slot_id): (time_slot.isoformat() if time_slot else None) for slot_id, time_slot in slot_rows}
 
+    # Wait-time estimates for orders still being prepared. Slot load is counted
+    # from the orders already loaded here rather than one query per order.
+    now = datetime.now(timezone.utc)
+    active_statuses = ("pending_verification", "pending", "preparing")
+    slot_datetimes = {key: datetime.fromisoformat(value) for key, value in pickup_times.items() if value}
+    live_slots = [(order.id, slot_datetimes[str(order.pickup_slot_id)]) for order in orders
+                  if order.status in wait_time.LIVE_STATUSES and str(order.pickup_slot_id) in slot_datetimes]
+    wait_model = None
+    if any(order.status in active_statuses for order in orders):
+        try:
+            wait_model = await stall_wait_model(db, merchant_id)
+        except Exception:
+            logger.exception("Could not fit wait-time model for merchant %s", merchant_id)
+
     response = []
     for order in orders:
+        pickup_estimate = None
+        slot_time = slot_datetimes.get(str(order.pickup_slot_id))
+        if wait_model and slot_time and order.status in active_statuses:
+            pickup_estimate = wait_time.estimate(
+                wait_model, status=order.status, slot_time=slot_time, created_at=order.created_at,
+                portions=sum(item.quantity for item in order.items),
+                load=wait_time.slot_load(slot_time, [when for oid, when in live_slots if oid != order.id]),
+                now=now)
         items_data = [
             {
                 "id": str(item.id),
@@ -3341,6 +3473,9 @@ async def list_merchant_orders(merchant_id: UUID, db: AsyncSession = Depends(get
             "order_number": getattr(order, "order_number", None),
             "rejection_reason": order.rejection_reason,
             "rejection_note": order.rejection_note,
+            "payment_reference": order.receipt_reference,
+            "receipt_check": order.receipt_check,
+            "pickup_estimate": pickup_estimate,
             "items": items_data
         })
     return response
@@ -3380,6 +3515,11 @@ async def update_order_status(
 
     try:
         order.status = new_status
+        if new_status == "preparing":
+            order.accepted_at = datetime.now(timezone.utc)
+        elif new_status == "ready":
+            order.ready_at = datetime.now(timezone.utc)
+            _wait_models.pop(order.merchant_id, None)  # a new finished order: refit on next request
         if new_status == "rejected":
             if not status_update.rejection_reason:
                 raise HTTPException(status_code=422, detail="Select a rejection reason so the customer receives the correct next steps.")

@@ -18,6 +18,23 @@ export interface OrderItem {
   special_instructions?: string | null;
 }
 
+export interface ReceiptCheck {
+  risk: "low" | "medium" | "high";
+  score: number;
+  reasons: string[];
+  matched_order?: string | null;
+}
+
+export interface PickupEstimate {
+  expected_ready_at: string;
+  minutes_after_slot: number;
+  verdict: "on_track" | "slightly_late" | "late";
+  slot_load: number;
+  method: "trained" | "stall_median" | "rule_of_thumb";
+  typical_error_min?: number | null;
+  based_on_orders: number;
+}
+
 export interface Order {
   id: string;
   order_number?: string;
@@ -28,6 +45,9 @@ export interface Order {
   customer_name?: string;
   transaction_ref?: string;
   pickup_time?: string | null;
+  payment_reference?: string | null;
+  receipt_check?: ReceiptCheck | null;
+  pickup_estimate?: PickupEstimate | null;
   items?: OrderItem[];
 }
 

@@ -59,6 +59,8 @@ export default function OrderVerificationPage() {
       const token = localStorage.getItem("token") || localStorage.getItem("access_token");
       const formData = new FormData();
       formData.append("receipt_file", fileInput.files[0]);
+      const reference = (document.getElementById("payment-reference") as HTMLInputElement | null)?.value.trim();
+      if (reference) formData.append("payment_reference", reference);
 
       // This changes order status from "draft" to "pending_verification" and notifies the merchant
       const res = await fetch(`${BACKEND_URL}/orders/${orderId}/submit-receipt`, {
@@ -231,6 +233,22 @@ export default function OrderVerificationPage() {
                   className="w-full text-xs text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
                 />
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="payment-reference" className="block text-xs font-semibold text-gray-700 mb-1">
+                Reference number on your receipt <span className="font-normal text-gray-400">(recommended)</span>
+              </label>
+              <input
+                id="payment-reference"
+                type="text"
+                inputMode="text"
+                autoComplete="off"
+                maxLength={80}
+                placeholder="e.g. M1029384756"
+                className="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm text-gray-800 bg-white"
+              />
+              <p className="mt-1 text-[11px] text-gray-500">The stall uses it to find your payment quickly, so your order is accepted faster.</p>
             </div>
 
             <button

@@ -1,0 +1,434 @@
+[
+  {
+    "text": "Can you help me order food?",
+    "intent": "ordering_help",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How do I buy lunch here",
+    "intent": "ordering_help",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Walk me through placing an order",
+    "intent": "ordering_help",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "I do not know how to use checkout",
+    "intent": "ordering_help",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Help me purchase a meal",
+    "intent": "ordering_help",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How to place my first food order",
+    "intent": "ordering_help",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Explain how ordering works",
+    "intent": "ordering_help",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Where do I start buying food",
+    "intent": "ordering_help",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "What is the cheaper food",
+    "intent": "value",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Find affordable meals",
+    "intent": "value",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "I need a low cost lunch",
+    "intent": "value",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "What is cheapest to eat",
+    "intent": "value",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Show inexpensive food options",
+    "intent": "value",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Any budget friendly meals",
+    "intent": "value",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Food that will not cost much",
+    "intent": "value",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Cheap lunch please",
+    "intent": "value",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "What food is popular",
+    "intent": "popular",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Show the best selling meals",
+    "intent": "popular",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "What do people usually eat",
+    "intent": "popular",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Which dishes do students like",
+    "intent": "popular",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Recommend campus favourites",
+    "intent": "popular",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Most ordered food please",
+    "intent": "popular",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "What is everyone buying",
+    "intent": "popular",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Which meals are trending",
+    "intent": "popular",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Are there any discounts",
+    "intent": "deals",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Show current meal promotions",
+    "intent": "deals",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Any deals right now",
+    "intent": "deals",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "What special offers are available",
+    "intent": "deals",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Can I get a food discount",
+    "intent": "deals",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Which meals are on sale",
+    "intent": "deals",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Discounted lunch options",
+    "intent": "deals",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Show ongoing promotions",
+    "intent": "deals",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Where is my order",
+    "intent": "order_status",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Has my food been prepared",
+    "intent": "order_status",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Is my meal ready yet",
+    "intent": "order_status",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Check the status of my order",
+    "intent": "order_status",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "I am waiting for my food",
+    "intent": "order_status",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Track my purchase",
+    "intent": "order_status",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Has the stall finished my order",
+    "intent": "order_status",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "When can I get my ordered meal",
+    "intent": "order_status",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How does pickup work",
+    "intent": "faq_pickup",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Where do I collect my food",
+    "intent": "faq_pickup",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Explain the collection slot",
+    "intent": "faq_pickup",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "When should I pick up my meal",
+    "intent": "faq_pickup",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Do I queue to collect food",
+    "intent": "faq_pickup",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Where is the pickup point",
+    "intent": "faq_pickup",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Tell me about food collection",
+    "intent": "faq_pickup",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How do collection times work",
+    "intent": "faq_pickup",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How do I pay",
+    "intent": "faq_payment",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Explain the payment process",
+    "intent": "faq_payment",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Where do I upload the receipt",
+    "intent": "faq_payment",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How to submit proof of payment",
+    "intent": "faq_payment",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Do I scan a QR to pay",
+    "intent": "faq_payment",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "What payment steps should I follow",
+    "intent": "faq_payment",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Help with payment instructions",
+    "intent": "faq_payment",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How is my payment verified",
+    "intent": "faq_payment",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How do refunds work",
+    "intent": "faq_refund",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Explain the refund process",
+    "intent": "faq_refund",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How can I request money back",
+    "intent": "faq_refund",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Where do I request a refund",
+    "intent": "faq_refund",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Can I ask for a refund online",
+    "intent": "faq_refund",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "What happens to payment after rejection",
+    "intent": "faq_refund",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "How to get refunded for rejected food",
+    "intent": "faq_refund",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Tell me about walk in refunds",
+    "intent": "faq_refund",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Can I speak to the admin",
+    "intent": "support",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Let me talk to someone",
+    "intent": "support",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "I need help from a person",
+    "intent": "support",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Connect me to support",
+    "intent": "support",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Please escalate my issue",
+    "intent": "support",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "I want to make a complaint",
+    "intent": "support",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "The chatbot cannot solve my problem",
+    "intent": "support",
+    "source": "curated synthetic example",
+    "split": "train"
+  },
+  {
+    "text": "Let a staff member assist me",
+    "intent": "support",
+    "source": "curated synthetic example",
+    "split": "train"
+  }
+]

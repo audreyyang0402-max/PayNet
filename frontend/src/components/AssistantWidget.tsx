@@ -23,6 +23,8 @@ export default function AssistantWidget() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [searchContext, setSearchContext] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  function choosePhrase(phrase: string) { setInput(phrase); inputRef.current?.focus(); }
   const scrollRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { cart } = useCart();
@@ -80,8 +82,8 @@ export default function AssistantWidget() {
       </div>
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-3">
         {messages.length === 0 && <div className="space-y-2">
-          <p className="text-xs text-slate-500">Tell me a dish, dietary preference or budget. Try “vegetarian under RM10”, then “what about under RM8?”</p>
-          {STARTERS.map((starter) => <button key={starter} type="button" disabled={sending} onClick={() => void send(starter)}
+          <p className="text-xs text-slate-500">Hey there! Tap a phrase below to get started.</p>
+          {STARTERS.map((starter) => <button key={starter} type="button" disabled={sending} onClick={() => choosePhrase(starter)}
             className="block w-full rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-left text-xs font-semibold text-orange-800 hover:bg-orange-100">{starter}</button>)}
         </div>}
         {messages.map((message, index) => <div key={index}>
@@ -95,7 +97,7 @@ export default function AssistantWidget() {
           {message.from === "bot" && message.suggestions && index === messages.length - 1 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {message.suggestions.map((suggestion) => (
-                <button key={suggestion} type="button" disabled={sending} onClick={() => void send(suggestion)}
+                <button key={suggestion} type="button" disabled={sending} onClick={() => choosePhrase(suggestion)}
                   className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-800 hover:bg-orange-100 disabled:opacity-50">
                   {suggestion}
                 </button>
@@ -106,9 +108,12 @@ export default function AssistantWidget() {
         {sending && <p className="text-xs text-slate-400">Thinking…</p>}
         {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
       </div>
-      {messages.length > 0 && <button type="button" disabled={sending} onClick={() => { setMessages([]); setSearchContext(null); setError(""); setInput(""); }} className="self-end px-3 py-1 text-xs text-slate-500 disabled:opacity-50">Start a new conversation</button>}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3">
+        <button type="button" disabled={sending} onClick={() => send("I need a human admin to help with this conversation.")} className="min-h-10 rounded-lg bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-800 disabled:opacity-50">Talk to admin</button>
+        {messages.length > 0 && <button type="button" disabled={sending} onClick={() => { setMessages([]); setSearchContext(null); setError(""); setInput(""); }} className="min-h-10 text-xs text-slate-500 disabled:opacity-50">Start a new conversation</button>}
+      </div>
       <form onSubmit={(e) => { e.preventDefault(); void send(input); }} className="flex items-center gap-2 border-t border-slate-100 p-2.5">
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask something…" maxLength={300}
+        <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask something…" maxLength={300}
           className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-orange-500" />
         <button type="submit" disabled={sending || !input.trim()} className="shrink-0 rounded-xl bg-orange-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Send</button>
       </form>

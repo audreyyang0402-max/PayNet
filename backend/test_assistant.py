@@ -20,6 +20,31 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
             reply = await assistant.answer(self.database(), None, question)
             self.assertTrue(reply["needs_support"])
 
+    async def test_everyday_price_wording_returns_food_not_greeting(self):
+        for question in ("What is the cheaper food", "Any inexpensive meals?", "budget-friendly food", "lowest price food"):
+            with self.subTest(question=question):
+                reply = await assistant.answer(self.database(), None, question)
+                self.assertIn("Chicken rice", reply["reply"])
+                self.assertLess(reply["reply"].index("Vegetable noodles"), reply["reply"].index("Chicken rice"))
+                self.assertNotIn("needs_support", reply)
+
+    async def test_natural_admin_requests_trigger_handoff(self):
+        for question in ("Can I speak to the admin?", "Can I talk to someone?", "Please contact the team", "Connect me with support", "I need an administrator"):
+            for role in ("customer", "merchant"):
+                with self.subTest(question=question, role=role):
+                    reply = await assistant.answer(self.database(), SimpleNamespace(role=role), question)
+                    self.assertTrue(reply["needs_support"])
+                    self.assertNotIn("Hey there", reply["reply"])
+
+    async def test_ordering_help_is_guidance_not_greeting_or_handoff(self):
+        for question in ("Can you help me order food?", "Help me to buy food", "How can I place an order?", "I want to order food", "Could you order food for me?"):
+            with self.subTest(question=question):
+                reply = await assistant.answer(self.database(), None, question)
+                self.assertIn("Cart", reply["reply"])
+                self.assertIn("pickup slot", reply["reply"])
+                self.assertEqual(reply["action"]["href"], "/")
+                self.assertNotIn("needs_support", reply)
+
     def database(self):
         rows = [
             (SimpleNamespace(name="Chicken rice", price=7, description=""), "Stall A"),

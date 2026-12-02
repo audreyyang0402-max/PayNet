@@ -234,4 +234,14 @@ STARTUP_MIGRATIONS = [
     "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS customer_last_read_at TIMESTAMPTZ",
     "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS merchant_last_read_at TIMESTAMPTZ",
     "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS admin_last_read_at TIMESTAMPTZ",
+    # Pickup wait-time prediction (wait_time.py)
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS receipt_submitted_at TIMESTAMPTZ",
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS accepted_at TIMESTAMPTZ",
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS ready_at TIMESTAMPTZ",
+    # Smart receipt checking (receipt_check.py)
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS receipt_sha256 VARCHAR(64)",
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS receipt_reference VARCHAR(40)",
+    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS receipt_check JSON",
+    "CREATE INDEX IF NOT EXISTS orders_receipt_sha256_idx ON orders (receipt_sha256) WHERE receipt_sha256 IS NOT NULL",
+    "CREATE INDEX IF NOT EXISTS orders_receipt_reference_idx ON orders (receipt_reference) WHERE receipt_reference IS NOT NULL",
 ]
