@@ -57,8 +57,8 @@ def main():
             splits[split].append(row)
     for split, rows in splits.items():
         (output / f"{split}.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
-    baseline = json.loads((ROOT / "assistant_intent_model.json").read_text())
-    candidate = train(local + splits["train"])
+    baseline = json.loads((output / "baseline_model.json").read_text())
+    candidate = train([row for row in local if row["split"] == "train"] + splits["train"])
     # Tune only on validation; penalise wrong answers more heavily than abstention.
     trials = []
     for threshold in (0.62, 0.7, 0.8):
