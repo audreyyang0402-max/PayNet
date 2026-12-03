@@ -123,7 +123,7 @@ async def _customer_search(db: AsyncSession, message: str) -> dict:
     if budget is None and re.search(r"\b(cheap|affordable|budget|value)\b", message):
         budget = 10
     # Match actual menu words, rather than guessing dishes or dietary suitability.
-    stop = set("i im i'm am want need looking for find show me some a an the any have do you can could please recommend food meal meals something to eat under below less than up at most budget of rm cheap affordable value halal vegetarian vegan gluten free and or with options dishes thanks thank what about how only also instead today now right available lah bro hungry ringgit".split())
+    stop = set("i im i'm am want need looking for find show me some a an as the any have do you can could please recommend food meal meals something to eat under below less than up at most budget of rm cheap affordable value halal vegetarian vegan gluten free and or with options dishes thanks thank what about how only also instead today now right available lah leh ah bro hungry ringgit got anything lunch dinner breakfast hey hi hello".split())
     ranking_words = {"cheapest", "expensive", "highest", "lowest", "priced", "price", "cost", "costliest", "which", "s"}
     terms = [word for word in re.findall(r"[a-z]+", message)
              if word not in stop and word not in ("what", "whats", "is", "there", "get", "buy")]
@@ -362,12 +362,12 @@ async def _admin_refunds(db: AsyncSession) -> dict:
 # greeting/help message naturally matches nothing below and falls through to
 # the greeting reply at the end of answer() instead.
 RULES: list[tuple[str, re.Pattern, str]] = [
-    ("customer", re.compile(r"\b(track|status|where.*(my )?order|order.*(ready|confirmed|arrived))\b", re.IGNORECASE), "order_status"),
+    ("customer", re.compile(r"\b(track|status|where.*(my )?order|order.*(ready|confirmed|arrived|prepared))\b", re.IGNORECASE), "order_status"),
     ("customer", re.compile(r"\b(popular|trending|best seller|top dish|favou?rite|most ordered|recommend)\b", re.IGNORECASE), "popular"),
     ("customer", re.compile(r"\b(cheap|value|budget|affordable|under\s*10|less than\s*10|afford)\b", re.IGNORECASE), "value"),
     ("customer", re.compile(r"\b(deal|discount|promo|offer)s?\b", re.IGNORECASE), "deals"),
     ("customer", re.compile(r"\b(halal|vegetarian|vegan|gluten[\s-]?free)\b", re.IGNORECASE), "dietary"),
-    ("customer", re.compile(r"\bpick\s?up\b", re.IGNORECASE), "faq_pickup"),
+    ("customer", re.compile(r"\b(pick\s?up|collect(?:ion)?|collection slot)\b", re.IGNORECASE), "faq_pickup"),
     ("customer", re.compile(r"\bpay(ment)?\b", re.IGNORECASE), "faq_payment"),
     ("customer", re.compile(r"\brefund\b", re.IGNORECASE), "faq_refund"),
     ("merchant", re.compile(r"\b(sales|revenue|how.{0,4}(am|'m) i doing|earning|how much.*(earn|earned|made))\b", re.IGNORECASE), "merchant_sales"),
@@ -404,6 +404,9 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
     )
     if wants_person or re.search(r"\b(human|real person|admin help|contact support|complaint|report a problem|not helpful|doesn't help|didn't help)\b", message):
         return {"reply": "This needs support from the team.", "action": None, "needs_support": True}
+    if re.search(r"\b(charged|paid|deducted)\s+(?:me\s+)?(?:twice|two times)|\bduplicate (?:charge|payment)\b", message):
+        return {"reply": "A possible duplicate payment needs review. Keep your payment receipt and avoid paying again while it is checked.",
+                "action": None, "needs_support": True}
     help_reply = _campus_help(message)
     if help_reply:
         return help_reply
@@ -433,7 +436,7 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
 
     if matched not in ("order_status", "faq_pickup", "faq_payment", "faq_refund"):
         budget, _, dietary = _menu_filters(message)
-        if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me|hungry|cheapest|expensive|costliest|highest|lowest)\b", message):
+        if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me|what is there as|hungry|cheapest|expensive|costliest|highest|lowest)\b", message):
             return await _customer_search(db, message)
 
     if matched is None:
@@ -446,7 +449,7 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
         matched = inferred
 
     if matched is None:
-        if re.fullmatch(r"(?:hi|hello|hey|help|hi there|hello there)[!. ]*", message):
+        if re.fullmatch(r"(?:hi|hello|hey|bello|help|hi there|hello there)[!. ]*", message):
             return _greeting(role)
         return {"reply": "I couldn't match that question yet. Try naming a dish and budget, such as 'find chicken under RM10', or choose a topic below. I can check menu data and explain ordering, but I can't place orders or change your account.",
                 "action": None, "needs_support": True, "suggestions": SUGGESTIONS.get(role, SUGGESTIONS["guest"])}

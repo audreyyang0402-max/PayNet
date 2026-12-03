@@ -9,6 +9,35 @@ import assistant
 
 
 class AssistantTests(unittest.IsolatedAsyncioTestCase):
+    async def test_campus_budget_phrases_do_not_become_ingredient_filters(self):
+        for question in ('Got anything affordable for lunch ah?', 'Any cheap breakfast leh?', 'Hey cheap food please'):
+            with self.subTest(question=question):
+                reply = await assistant.answer(self.database(), None, question)
+                self.assertIn('Chicken rice', reply['reply'])
+                self.assertNotIn('needs_support', reply)
+
+    async def test_natural_dish_question_searches_live_menu(self):
+        item = SimpleNamespace(name='Egg sandwich', price=5, description='')
+        db = SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(all=lambda: [(item, 'Cafe')])) )
+        reply = await assistant.answer(db, None, 'What is there as sandwich')
+        self.assertIn('Egg sandwich', reply['reply'])
+        self.assertIn('RM5.00', reply['reply'])
+        self.assertIn('Cafe', reply['reply'])
+
+    async def test_collection_question_and_duplicate_payment(self):
+        db = self.database()
+        reply = await assistant.answer(db, None, 'When should I collect my lunch?')
+        self.assertIn('time slot', reply['reply'])
+        reply = await assistant.answer(db, None, 'The merchant charged me twice and cannot help')
+        self.assertTrue(reply['needs_support'])
+        self.assertIn('duplicate payment', reply['reply'])
+        db.execute.assert_not_awaited()
+
+    async def test_bello_is_a_greeting(self):
+        reply = await assistant.answer(self.database(), None, 'Bello')
+        self.assertIn('suggestions', reply)
+        self.assertNotIn('needs_support', reply)
+
     async def test_public_budget_question_works_for_merchant_and_admin(self):
         for role in ("merchant", "admin", "customer"):
             reply = await assistant.answer(self.database(), SimpleNamespace(role=role), "What's cheap?")
@@ -29,7 +58,7 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("needs_support", reply)
 
     async def test_natural_admin_requests_trigger_handoff(self):
-        for question in ("Can I speak to the admin?", "Can I talk to someone?", "Please contact the team", "Connect me with support", "I need an administrator"):
+        for question in ("Can I speak to admin?", "Can I speak to the admin?", "Can I talk to someone?", "Please contact the team", "Connect me with support", "I need an administrator"):
             for role in ("customer", "merchant"):
                 with self.subTest(question=question, role=role):
                     reply = await assistant.answer(self.database(), SimpleNamespace(role=role), question)

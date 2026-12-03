@@ -1,0 +1,90 @@
+[
+  {
+    "text": "Please guide a first time student through checkout",
+    "intent": "ordering_help"
+  },
+  {
+    "text": "How can I purchase lunch on this website",
+    "intent": "ordering_help"
+  },
+  {
+    "text": "Which lunch is easy on my wallet please",
+    "intent": "value"
+  },
+  {
+    "text": "Any cheap makan lah",
+    "intent": "value"
+  },
+  {
+    "text": "What dishes do other students usually choose",
+    "intent": "popular"
+  },
+  {
+    "text": "Which campus food sells the most",
+    "intent": "popular"
+  },
+  {
+    "text": "Any meals discounted today",
+    "intent": "deals"
+  },
+  {
+    "text": "Got any ongoing meal offers",
+    "intent": "deals"
+  },
+  {
+    "text": "Has the kitchen started preparing my meal",
+    "intent": "order_status"
+  },
+  {
+    "text": "Is the stall finished making my food",
+    "intent": "order_status"
+  },
+  {
+    "text": "How do I collect my meal from the stall",
+    "intent": "faq_pickup"
+  },
+  {
+    "text": "Do I need to queue when collecting",
+    "intent": "faq_pickup"
+  },
+  {
+    "text": "Where can I submit my transfer screenshot",
+    "intent": "faq_payment"
+  },
+  {
+    "text": "How can I send the payment receipt",
+    "intent": "faq_payment"
+  },
+  {
+    "text": "Can I collect a refund at the shop please",
+    "intent": "faq_refund"
+  },
+  {
+    "text": "Where can I apply for a refund",
+    "intent": "faq_refund"
+  },
+  {
+    "text": "Can a staff member resolve my issue please",
+    "intent": "support"
+  },
+  {
+    "text": "Please investigate my missing payment",
+    "intent": "support"
+  },
+  {
+    "text": "Write my programming assignment",
+    "intent": null
+  },
+  {
+    "text": "Change my bank password",
+    "intent": null
+  },
+  {
+    "text": "Predict lottery numbers",
+    "intent": null
+  },
+  {
+    "text": "Delete another user account",
+    "intent": null
+  }
+]

@@ -1,0 +1,148 @@
+{
+  "training_examples": 1158,
+  "campus_examples_added": 36,
+  "scope": "Synthetic intent recognition benchmark, not real conversation accuracy",
+  "threshold": 0.62,
+  "margin": 0.15,
+  "campus": {
+    "baseline": {
+      "total": 22,
+      "correct": 4,
+      "wrong": 0,
+      "abstained": 18,
+      "by_intent": {
+        "ordering_help": {
+          "abstained": 2
+        },
+        "value": {
+          "abstained": 2
+        },
+        "popular": {
+          "abstained": 2
+        },
+        "deals": {
+          "abstained": 2
+        },
+        "order_status": {
+          "abstained": 2
+        },
+        "faq_pickup": {
+          "abstained": 2
+        },
+        "faq_payment": {
+          "abstained": 2
+        },
+        "faq_refund": {
+          "abstained": 2
+        },
+        "support": {
+          "abstained": 2
+        },
+        "null": {
+          "correct": 4
+        }
+      }
+    },
+    "candidate": {
+      "total": 22,
+      "correct": 16,
+      "wrong": 0,
+      "abstained": 6,
+      "by_intent": {
+        "ordering_help": {
+          "abstained": 2
+        },
+        "value": {
+          "correct": 2
+        },
+        "popular": {
+          "correct": 2
+        },
+        "deals": {
+          "abstained": 1,
+          "correct": 1
+        },
+        "order_status": {
+          "correct": 1,
+          "abstained": 1
+        },
+        "faq_pickup": {
+          "correct": 2
+        },
+        "faq_payment": {
+          "correct": 2
+        },
+        "faq_refund": {
+          "correct": 1,
+          "abstained": 1
+        },
+        "support": {
+          "abstained": 1,
+          "correct": 1
+        },
+        "null": {
+          "correct": 4
+        }
+      }
+    }
+  },
+  "public": {
+    "baseline": {
+      "total": 225,
+      "correct": 133,
+      "wrong": 0,
+      "abstained": 92,
+      "by_intent": {
+        "faq_payment": {
+          "abstained": 19,
+          "correct": 26
+        },
+        "faq_refund": {
+          "correct": 26,
+          "abstained": 19
+        },
+        "support": {
+          "correct": 23,
+          "abstained": 22
+        },
+        "ordering_help": {
+          "correct": 21,
+          "abstained": 24
+        },
+        "order_status": {
+          "correct": 37,
+          "abstained": 8
+        }
+      }
+    },
+    "candidate": {
+      "total": 225,
+      "correct": 133,
+      "wrong": 0,
+      "abstained": 92,
+      "by_intent": {
+        "faq_payment": {
+          "abstained": 19,
+          "correct": 26
+        },
+        "faq_refund": {
+          "correct": 26,
+          "abstained": 19
+        },
+        "support": {
+          "correct": 23,
+          "abstained": 22
+        },
+        "ordering_help": {
+          "correct": 21,
+          "abstained": 24
+        },
+        "order_status": {
+          "correct": 37,
+          "abstained": 8
+        }
+      }
+    }
+  },
+  "eligible_for_activation": true
+}

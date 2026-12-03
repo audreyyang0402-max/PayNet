@@ -1,0 +1,218 @@
+[
+  {
+    "text": "Teach me how to buy a meal on this site",
+    "intent": "ordering_help",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "How can a new student use the cart",
+    "intent": "ordering_help",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "I have never ordered here before can you guide me",
+    "intent": "ordering_help",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Explain the steps to purchase lunch",
+    "intent": "ordering_help",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Which meals are easy on my wallet",
+    "intent": "value",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Something affordable for a student please",
+    "intent": "value",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Cheap makan for lunch lah",
+    "intent": "value",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Food on a tight student budget",
+    "intent": "value",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Which dishes are students buying most",
+    "intent": "popular",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "What meals do other students choose",
+    "intent": "popular",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "What is the crowd favourite to eat",
+    "intent": "popular",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Which food sells the most on campus",
+    "intent": "popular",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Are any meals discounted at the moment",
+    "intent": "deals",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Is there a special price for lunch today",
+    "intent": "deals",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Got food promo today ah",
+    "intent": "deals",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Any ongoing meal offers lah",
+    "intent": "deals",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Has the kitchen started making my meal",
+    "intent": "order_status",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Is the stall done preparing my food",
+    "intent": "order_status",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "My food still not ready ah",
+    "intent": "order_status",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Can you check whether my meal is finished",
+    "intent": "order_status",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "When should I collect my lunch",
+    "intent": "faq_pickup",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "How do I collect food from the stall",
+    "intent": "faq_pickup",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Need to queue when collecting ah",
+    "intent": "faq_pickup",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Where should I go for collection",
+    "intent": "faq_pickup",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Which payment options can I use",
+    "intent": "faq_payment",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "How do I send my payment receipt",
+    "intent": "faq_payment",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Where should I submit the transfer screenshot",
+    "intent": "faq_payment",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "How to pay with the merchant QR code",
+    "intent": "faq_payment",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "How do I get my money back after the stall rejects my order",
+    "intent": "faq_refund",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Can I collect my refund at the shop",
+    "intent": "faq_refund",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "How to request an online refund for rejected lunch",
+    "intent": "faq_refund",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Where can I apply to get refunded",
+    "intent": "faq_refund",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "The merchant charged me twice and cannot help",
+    "intent": "support",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Could a staff member help resolve this issue",
+    "intent": "support",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "My payment went through but the website keeps failing",
+    "intent": "support",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  },
+  {
+    "text": "Someone needs to investigate my missing payment",
+    "intent": "support",
+    "source": "curated synthetic campus example",
+    "split": "train"
+  }
+]
