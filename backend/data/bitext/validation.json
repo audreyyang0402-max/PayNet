@@ -1,0 +1,1127 @@
+[
+  {
+    "text": "I have to check your payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "i dont know how to check ur payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I want to see what payment options are accepted, help me",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I have got to list the damn payment methods, how to do it?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "help me to check what payment methods are available",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I do not know how to list the payment methods",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "i need assistance to check the accepted payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I try to see your payment options",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I need to see your payment modalities, how can I do it?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I do not know how I can see the accepted payment options",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "is it possible to check hwat payment methods ya accept",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I don't know how to see the accepted payment options",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "is it possible to see the payment modalities?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "see what payment methods are available",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "how to list ur accepted payment methodd",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "how to list the allowed payment modalities?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I need assistance listing the allowed payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "is it possible to see the accepted payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "i want assistance seeing ur accepted payment opotions",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "need assistance listing ur acceptedpayment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "need assistance listing your accepted payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "what are your allowed payment modalities?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "i want assistance to list ur available payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "how could I list your payment options?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "can ya tell me what payment payment modalities ya accept",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I need help to check the bloody allowed payment options",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "want assistance to check your accepted payment options",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "want assistance to see what payment options uaccept",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "how do I see your allowed payment optgions?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "wanna see the allowed payment methods",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I try to check the payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I want help to see the payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "can you help me to list your paymnet modalities?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "want assistance to see the payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I wantto see what payment options are accepted",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "can you show me what goddamn payment options you accept?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I want to see what payment options are availabl",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "need help to check the available payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "can I check what payment methods are accepted?",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "see your allowed payment options",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "how can i see the accepted payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I want help checking the allowed payment modalities",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "help me see ur allowed payment optyions",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "I want help seeing the available payment options",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "want assistance seeing what payment optionsare available",
+    "intent": "faq_payment",
+    "source_intent": "check_payment_methods"
+  },
+  {
+    "text": "i have to demand a rebate",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "I need to check your reimbursement policy, help me",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "rebating  {{Refund Amount}} dollars",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "I do not know how to request a refund of my money",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "where can I ask for restitutions of my money?",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "help me getting reimbursements of my money",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "I have to check in which cases can I request refdunds",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "I want assistance to receive restitutions of money",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "help me see in what cases can I ask for a refund",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "I would like to see in which cases can I ask to be refunded",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "show me in which cases can I ask for refunds",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "I paid {{Currency Symbol}}{{Refund Amount}} for this item, want help to get a rebate",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "could you help me receiving compensations of my money?",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "I want assistance to request reimbursements of money",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "i want assistance to obtain reimbursements of money",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "I paid {{Currency Symbol}}{{Refund Amount}} for this article, where can I get a rebate?",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "see in which cases can I request to be refunded",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "I need to ask fot refunds of money",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "i have to check in what cases can i ask for refunds",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "want assistance to see in what cases can i request refunds",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "I have to check in what cases can I request a refund",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "could you help me check your money back guarantee?",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "i need help seeing in what cases can i ask for my money back",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "help checking in what cases can I request a refund",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "i want help to check ur reimbursement policy",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "is it possible to ask for an rebate of my money",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "can you help me check in which cases can I request a refund?",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "i have paid {{Currency Symbol}}{{Refund Amount}} for an item i wanna get my money back",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "check under what circumstances can I ask for my money back",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "i have got to receive rebates",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "can you help me see in what cases can I ask to be refunded?",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "need assistance to check in what cases can I ask for refunds",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "where do i request reimburseents",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "need to demand revates of my money",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "need help to check in which cases can i ask to be refunded",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "could you help me to request a restitution of my money?",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "where can I receive reimbursements of my money?",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "I need hepp requesting compensations",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "I try to see in what cases can I ask to be refunded",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "I need to check your reimbursement policy, hbow to do it?",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "chek in which cases can I request reimbursements",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "I try to see in what cases can I request a reimbursement",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "i need assistance to get rebates",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "I do not know what I need to do to request rebates",
+    "intent": "faq_refund",
+    "source_intent": "get_refund"
+  },
+  {
+    "text": "I want help to see in which cases can I ask for refunds",
+    "intent": "faq_refund",
+    "source_intent": "check_refund_policy"
+  },
+  {
+    "text": "I do not understand you, direct to me a human agent",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "want help to speak to someone",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "can uhelp me speaking with customer service",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "could you help me file a customer reclamation?",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "how do I check at what time I can call customer support?",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "I need to lodge a claim against your organization",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "see what hours I can contact customer support",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "can ya direct to me an agent",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "what do I need to do to talk with a human agent?",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "help me speaking to customer support",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "how to speak to customer support ?",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "I need assistance to talk to an operator",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "I want help to talk to customer support",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "help me making a customer complaint",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "i want help to see what hours i can call custmer service",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "I do not understand you, helop me contact a human agent",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "uarent being helpful how to chat with a agent",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "how to get in touch with goddamn customer service",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "how do I see what hours I can contact customer service?",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "i dont know what i need to do to talk to a person",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "help talking with customer service",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "help to make a consumer reclamation against your business",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "i need help speaking to a human agent",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "i dont know whatto do to talk to customer assistance",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "how do i check at what time i can call  customer service",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "I need assistance speaking with an operator",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "hpw to call customer service?",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "need asistance filing a consumer claim against your business",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "I don't understand you, help talking to a goddamn person",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "help to make a consumer claim against your company",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "how can i lodge a cuxtomer complaint against ur organization",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "I'm dissatisfied with ur work help me making a complaint",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "i have got to contact an agent",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "I want help making a complaint against your company",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "help me to lodge a reclamation against your company",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "see what hours i can reach customer service",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "I don't want to talk to a bot, direct to me a human agent",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "could you help me to file a damn consumer complaint?",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "I need help to speak with customer assistance",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "need help calling damn customer assistanec",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "neerd help chatting with a human agent",
+    "intent": "support",
+    "source_intent": "contact_human_agent"
+  },
+  {
+    "text": "how do I check what hours customer service available is?",
+    "intent": "support",
+    "source_intent": "contact_customer_service"
+  },
+  {
+    "text": "lodging customer claim against ur company",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "the experience with you was too bad, help me lodge a claim",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "I am not happy with your work, I have to file a reclamation",
+    "intent": "support",
+    "source_intent": "complaint"
+  },
+  {
+    "text": "help me to buyy something",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I don't know what to do to order a few of your article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I want assistance ordering several of your article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "needto do a purchase can i get some help",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I want to order a few of your item, can I get some help?",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I need to acquire some of your item, help me",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I do not know how to earn a few of your item",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "where do I earn something?",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I have to buy some of yout item",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "neerd help buying some bloody products",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "is it possible to acquire some items",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "i want help acquiring an article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "can unelp me shop a few of ur article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I do not know what I have to do to buy an article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I do not know how I can buy a few of your article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "need to purchase some of ur product",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I don't know how I can acquire some items",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "help me shop several damn articles",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I'd like to order some of ur article how coupd i do it",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "assistance ordering an article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "help earning a few of your article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "need assistnce acquiring an item",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "i have to acquire some articles",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I do not know how to acquire several of your product",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "help me order some of your product",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I need to order some articles",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "where can i order somedthing",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I do not know how I can purchase an article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "can ya help me to purchase a few of ur article",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "how can I purchase several fucking items ?",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "assistance to earn several of your item",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "i do not know what i need to do to purchase several products",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I don't know how I can order some of your product",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I don't know how I could acquire some of your product",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "can you help me to buy a damn article?",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "how do I buy some articles?",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "what do Ihave to do to acquire some of your item?",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I don't know what I have to do to buy a product",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "how to shop some articles?",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I don't kmow how I can order several articles",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I'd like to purcjase several of ur item help me",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "i want help purchasing several products",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I have got to earn some products",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "how can I buy some products?",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "I don't know what I need  to do to buy some of your product",
+    "intent": "ordering_help",
+    "source_intent": "place_order"
+  },
+  {
+    "text": "where can i check purchase {{Order Number}} status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "tracking order",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i want help seeing theeta of purchase {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "check purchase {{Order Number}} current status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "can ya help me checking the eta of the order {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "wanna check the eta of order {{Order Number}} how to do it",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i do not know how i can see order {{Order Number}} current satus",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "can uhelp me see the goddamn ETA of order {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "wanna see order {{Order Number}} damn current status help me",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i acnt see purchase {{Order Number}} status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "wanna check order {{Order Number}} status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "how can i see the status of purchase {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I need to see the ETA of the purchase {{Order Number}}, help me",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "trackorder {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "where can I check order {{Order Number}} status?",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i have to check the ETA or order {{Order Number}} help me",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i have to check the ETA of order {{Order Number}} ohw do i do it",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i dont know how to check purchase {{Order Number}} status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "want assistance seeing the fucking ETA of order {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "what do i have to od to check order {{Order Number}} status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "could ya help me locae purchase {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i want assistance seeing order {{Order Number}} status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I need assistance seeing purchase {{Order Number}} bloody status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "how do I see the goddamn ETA of order {{Order Number}}?",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "need assistance checking order {{Order Number}} status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "can you help me tracking order {{Order Number}}?",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "what is order {{Order Number}} current status?",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "checking order {{Order Number}} current status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i have to see the goddamn ETA of purchase {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I need to locate purchase {{Order Number}}, how do I do it?",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I can't locate purchase {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I ma trying to see the status of order {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "purchase {{Order Number}} ststus",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I want to see the ETA of my order, could you help me?",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "want assistance to see the status of order {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "show me purchase {{Order Number}} current status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i do not kno what to do to locate purchase {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "need help to check order {{Order Number}} status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I have to see purchase {{Order Number}} status, how can I do it?",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I don't know how to track purchase {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I need help checking the ETA of order {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I have got to see the ETA of order {{Order Number}}, I need help",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "I try to see the ETA of the purchase {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "can i see the status of purchase {{Order Number}}",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  },
+  {
+    "text": "i cannot check purchase {{Order Number}} status",
+    "intent": "order_status",
+    "source_intent": "track_order"
+  }
+]

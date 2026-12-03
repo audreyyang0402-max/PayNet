@@ -36,7 +36,7 @@ def classify(text, model):
         label = example["intent"]
         scores[label] = max(scores.get(label, 0), score)
     ranked = sorted(scores.items(), key=lambda pair: pair[1], reverse=True)
-    if not ranked or ranked[0][1] < 0.62 or ranked[0][1] - ranked[1][1] < 0.15:
+    if not ranked or ranked[0][1] < model.get("threshold", 0.62) or ranked[0][1] - ranked[1][1] < model.get("margin", 0.15):
         return None
     return ranked[0][0]
 

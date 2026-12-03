@@ -1,0 +1,101 @@
+{
+  "revision": "72ea2203180d14a416b579c657033ecd21e59a11",
+  "source_sha256": "6f81102b0100b97b8468eb04368033a23206bf1fde9d53500d5806ec1001a434",
+  "source": "https://raw.githubusercontent.com/bitext/customer-support-llm-chatbot-training-dataset/72ea2203180d14a416b579c657033ecd21e59a11/",
+  "license": "CDLA-Sharing-1.0",
+  "counts": {
+    "train": 1050,
+    "validation": 225,
+    "test": 225
+  },
+  "baseline_test": {
+    "total": 225,
+    "correct": 15,
+    "wrong": 12,
+    "abstained": 198,
+    "by_intent": {
+      "faq_payment": {
+        "abstained": 41,
+        "wrong": 4
+      },
+      "faq_refund": {
+        "abstained": 41,
+        "correct": 3,
+        "wrong": 1
+      },
+      "support": {
+        "abstained": 35,
+        "wrong": 6,
+        "correct": 4
+      },
+      "ordering_help": {
+        "abstained": 41,
+        "correct": 4
+      },
+      "order_status": {
+        "abstained": 40,
+        "correct": 4,
+        "wrong": 1
+      }
+    }
+  },
+  "candidate_test": {
+    "total": 225,
+    "correct": 133,
+    "wrong": 0,
+    "abstained": 92,
+    "by_intent": {
+      "faq_payment": {
+        "abstained": 19,
+        "correct": 26
+      },
+      "faq_refund": {
+        "correct": 26,
+        "abstained": 19
+      },
+      "support": {
+        "correct": 23,
+        "abstained": 22
+      },
+      "ordering_help": {
+        "correct": 21,
+        "abstained": 24
+      },
+      "order_status": {
+        "correct": 37,
+        "abstained": 8
+      }
+    }
+  },
+  "validation": {
+    "total": 225,
+    "correct": 126,
+    "wrong": 0,
+    "abstained": 99,
+    "by_intent": {
+      "faq_payment": {
+        "correct": 28,
+        "abstained": 17
+      },
+      "faq_refund": {
+        "abstained": 13,
+        "correct": 32
+      },
+      "support": {
+        "abstained": 24,
+        "correct": 21
+      },
+      "ordering_help": {
+        "abstained": 31,
+        "correct": 14
+      },
+      "order_status": {
+        "correct": 31,
+        "abstained": 14
+      }
+    }
+  },
+  "threshold": 0.62,
+  "margin": 0.15,
+  "runtime_model_replaced": false
+}
