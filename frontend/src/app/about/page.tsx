@@ -13,7 +13,7 @@ const FEATURES = [
 ];
 
 const TIMELINE = [
-  { period: "Early 2025", title: "The idea", body: "A pitch competition. A real campus problem: students defaulting to cash, merchants not ready for QR, and queues that swallowed every short break between lectures. Two CS students — Aanandha and Wen Chin — decided to build the fix." },
+  { period: "Early 2025", title: "The idea", body: "Long queues and short breaks between lectures at Sunway Campus. Two CS students — Aanandha and Wen Chin — decided the problem was solvable with the right system." },
   { period: "Mid 2025", title: "Building the core", body: "Next.js frontend, FastAPI backend, Supabase PostgreSQL. The first working prototype: merchants could list a menu, students could place an order and pay with DuitNow." },
   { period: "Late 2025", title: "Analytics & ML", body: "Five hand-rolled ML modules joined the platform — demand forecasting, customer segmentation (K-Means), market basket analysis, anomaly detection and wait-time prediction. No scikit-learn; every algorithm written from scratch." },
   { period: "2026", title: "Live on campus", body: "payvolution.app went live as a production PWA. Real merchants, real students, real orders. The platform handles payments, refunds, messaging, promotions and campus events in one place." },
@@ -23,19 +23,12 @@ export default function AboutPage() {
   return (
     <>
       <main className="min-h-screen bg-[#faf8f3] text-stone-900">
-
         {/* Hero */}
         <div className="bg-gradient-to-br from-[#F04B14] via-orange-500 to-amber-400 px-4 py-16 text-white sm:py-24">
           <div className="mx-auto max-w-2xl">
-            <Link
-              href="/"
-              className="mb-8 inline-block text-sm font-medium text-white/80 hover:text-white"
-            >
+            <Link href="/" className="mb-8 inline-block text-sm font-medium text-white/80 hover:text-white">
               ← Back to marketplace
             </Link>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-white/70">
-              Built by Sunway Students, for Sunwayians
-            </p>
             <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
               The campus food app we wished existed.
             </h1>
@@ -56,13 +49,13 @@ export default function AboutPage() {
         <div className="mx-auto max-w-2xl space-y-14 px-4 py-14">
 
           {/* Problem */}
-          <section className="space-y-4">
+          <section className="space-y-3">
             <h2 className="text-xl font-bold">The campus lunch problem</h2>
             <p className="leading-relaxed text-stone-600">
-              You have 30 minutes between lectures. By the time you walk to the food court, pick a stall, join the queue, wait for your order and rush back — the break is gone. For merchants, the lunch rush hits all at once: no warning, no way to plan ahead, food either wasted or customers turned away.
+              You have 30 minutes between lectures. By the time you walk to the food court, pick a stall, join the queue, wait for your order and rush back — the break is gone. For merchants, the lunch rush hits all at once with no way to plan ahead.
             </p>
             <p className="leading-relaxed text-stone-600">
-              Payvolution is our answer to both sides of that problem — built by students who live it, for the community that deserves better.
+              Built by Sunway students, for Sunwayians.
             </p>
           </section>
 
@@ -93,41 +86,6 @@ export default function AboutPage() {
                 </li>
               ))}
             </ol>
-          </section>
-
-          {/* Team */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold">The team</h2>
-            <p className="leading-relaxed text-stone-600">
-              Payvolution is a Final Year Project for the <strong>Diploma in Information Technology</strong> at Sunway College, under <strong>DIT 2166 IT Project (Part I)</strong>, supervised by <strong>Mr. Tan Kai Wei</strong>.
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-stone-200 bg-white p-5">
-                <p className="font-bold">Aanandha James</p>
-                <p className="text-xs text-stone-400">Ibekwe Chukwugozie Aanandha James · 25107707</p>
-                <a href="https://www.linkedin.com/in/aanandha17" target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs font-semibold text-orange-600 hover:underline">LinkedIn →</a>
-              </div>
-              <div className="rounded-2xl border border-stone-200 bg-white p-5">
-                <p className="font-bold">Yang Wen Chin</p>
-                <p className="text-xs text-stone-400">25026477</p>
-                <a href="mailto:audreyyang0402@gmail.com" className="mt-2 inline-block text-xs font-semibold text-orange-600 hover:underline">Email →</a>
-              </div>
-            </div>
-          </section>
-
-          {/* Tech */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold">Under the hood</h2>
-            <p className="leading-relaxed text-stone-600">
-              A Progressive Web App — install it like a native app. The backend is FastAPI + PostgreSQL, and every ML algorithm is hand-coded from scratch; no machine learning libraries, just mathematics and Python.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {["Next.js 14", "TypeScript", "Tailwind CSS", "FastAPI", "PostgreSQL", "Supabase", "DuitNow / HitPay", "Ridge Regression", "K-Means RFM", "Market Basket Analysis", "Anomaly Detection", "Wait-Time Prediction"].map((tag) => (
-                <span key={tag} className="rounded-full border border-stone-200 px-3 py-1 text-xs font-medium text-stone-600">
-                  {tag}
-                </span>
-              ))}
-            </div>
           </section>
 
           {/* Survey */}
