@@ -17,7 +17,9 @@ CREDITS = ('The website credits Aanandha James & Yang Wen Chin, and identifies t
 
 
 def site_answer(message):
-    if re.search(r'who (?:are you|made you|built you)|your name|你是谁|你是誰|siapa awak', message, re.I):
+    if re.search(r'who (?:made|built|created|developed) you', message, re.I):
+        return {'reply': CREDITS, 'action': {'type': 'link', 'href': '/about', 'label': 'About Payvolution'}}
+    if re.search(r'who are you|your name|你是谁|你是誰|siapa awak', message, re.I):
         return {'reply': "I'm the Payvolution assistant for Sunway Express Lane. I help with menus, stall information, ordering and pickup questions.", 'action': None}
     brand = re.search(r'payvolution|sunway express lane|this (?:website|platform|app)|这个平台|這個平台', message, re.I)
     if brand and re.search(r'founder|built|created|developed|builder|credit|创办|創辦|开发|開發|pengasas|pembangun', message, re.I):
@@ -55,6 +57,8 @@ async def lookup(db, plan):
             days = schedule.get('days') or []
             hours = []
             for day in days:
+                if not isinstance(day, dict):
+                    continue
                 weekday = day.get('weekday')
                 if isinstance(weekday, int) and 0 <= weekday <= 6:
                     hours.append(f'{("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")[weekday]} {day.get("opens", "?")}–{day.get("closes", "?")}')

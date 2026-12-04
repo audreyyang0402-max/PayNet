@@ -1,5 +1,26 @@
 # Optional hosted chatbot interpreter
 
+## Website knowledge
+
+`assistant_knowledge.py` holds reviewed summaries of the published About page
+and SiteFooter credits: Aanandha James & Yang Wen Chin, Payvolution Team,
+Sunway College, SDS. Basic identity, story and creator questions work locally
+without an API request. Keep these summaries aligned when published copy changes;
+they are not an automatic crawl of every website page.
+
+The model may request a validated public merchant or dish lookup. The backend
+retrieves current names, descriptions, locations, prices, availability and recorded
+weekly pickup hours, including pauses/closure dates. It excludes inactive,
+deleted and preview stalls and unapproved menu items. It never retrieves account
+credentials, refund details or customer records for these requests. Merchant text
+is displayed as supplied, never executed or treated as model instructions.
+
+Ambiguous or missing names ask for clarification. Descriptions are not complete
+ingredient/allergen guarantees; weekly pickup hours do not prove a stall is open
+right now. Knowledge replies currently use English and preserve merchant text.
+General multi-turn entity resolution and full-site policy retrieval remain future
+work. Run `python -m unittest test_assistant_knowledge` for focused regressions.
+
 ## Multilingual menu search
 
 Gemini can now extract combined menu preferences in English, Malay and Chinese
