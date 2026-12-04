@@ -9,6 +9,45 @@ import assistant
 
 
 class AssistantTests(unittest.IsolatedAsyncioTestCase):
+    async def test_spice_search_uses_labels_not_stall_names(self):
+        rows = [(SimpleNamespace(name=name, price=price, description=description), 'Spicy Stall')
+                for name, price, description in [
+                    ('Curry rice', 9, '[Spiciness: Medium Spicy]'),
+                    ('Plain rice', 5, '[Spiciness: Non-Spicy]'),
+                    ('Unknown noodles', 6, ''),
+                    ('Milk tea', 4, '[Category: Beverages | Spiciness: Medium Spicy]')]]
+        db = SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(all=lambda: rows)))
+        for question in ('What are the spicy food here', 'Ada makanan pedas?', 'spicy food under RM10'):
+            with self.subTest(question=question):
+                reply = await assistant.answer(db, None, question)
+                self.assertIn('Curry rice', reply['reply'])
+                for name in ('Plain rice', 'Unknown noodles', 'Milk tea'):
+                    self.assertNotIn(name, reply['reply'])
+                self.assertNotIn('needs_support', reply)
+        reply = await assistant.answer(db, None, 'not spicy food')
+        self.assertIn('Plain rice', reply['reply'])
+        self.assertNotIn('Curry rice', reply['reply'])
+        reply = await assistant.answer(db, None, 'spicy food under RM3')
+        self.assertIn("couldn't find", reply['reply'])
+        self.assertNotIn('needs_support', reply)
+
+    async def test_outside_topics_precede_broad_keywords(self):
+        for question in ('What is the latest news about the Strait of Hormuz?',
+                         'Which president is most popular?',
+                         'Support my political party', 'Write my homework'):
+            db = self.database()
+            reply = await assistant.answer(db, None, question)
+            self.assertIn('Payvolution', reply['reply'])
+            self.assertNotIn('needs_support', reply)
+            db.execute.assert_not_awaited()
+
+    async def test_llm_outside_topic_does_not_fall_through_to_local_intent(self):
+        with patch('assistant_llm.infer_intent', AsyncMock(return_value='out_of_scope')), \
+             patch('assistant_intents.predict_intent') as local:
+            reply = await assistant.answer(self.database(), None, 'Tell me a bedtime story')
+        local.assert_not_called()
+        self.assertNotIn('needs_support', reply)
+
     async def test_campus_budget_phrases_do_not_become_ingredient_filters(self):
         for question in ('Got anything affordable for lunch ah?', 'Any cheap breakfast leh?', 'Hey cheap food please'):
             with self.subTest(question=question):
@@ -109,7 +148,7 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reply["reply"], "status")
 
     async def test_unknown_question_is_not_a_greeting(self):
-        reply = await assistant.answer(self.database(), None, "write my assignment")
+        reply = await assistant.answer(self.database(), None, "the screen is broken again")
         self.assertIn("couldn't match", reply["reply"])
 
     async def test_guest_order_lookup_requires_signin(self):

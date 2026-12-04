@@ -118,29 +118,56 @@ def _menu_filters(message: str) -> tuple[Optional[float], bool, list[str]]:
     return budget, inclusive, dietary
 
 
-async def _customer_search(db: AsyncSession, message: str) -> dict:
+async def _customer_search(db: AsyncSession, message: str, plan=None) -> dict:
+    from assistant_search import COPY
+    if plan and plan.campus_scope != 'any':
+        return {'reply': COPY[plan.language][2], 'action': None}
     budget, inclusive, dietary = _menu_filters(message)
+    spice = None
+    search_text = message
+    if re.search(r"\b(?:non[ -]?spicy|not spicy|tak pedas|tidak pedas)\b", message):
+        spice = False
+        search_text = re.sub(r"\b(?:non[ -]?spicy|not spicy|tak pedas|tidak pedas)\b", "", message)
+    elif re.search(r"\b(spicy|pedas)\b", message):
+        spice = True
+        search_text = re.sub(r"\b(spicy|pedas)\b", "", message)
     if budget is None and re.search(r"\b(cheap|affordable|budget|value)\b", message):
         budget = 10
     # Match actual menu words, rather than guessing dishes or dietary suitability.
     stop = set("i im i'm am want need looking for find show me some a an as the any have do you can could please recommend food meal meals something to eat under below less than up at most budget of rm cheap affordable value halal vegetarian vegan gluten free and or with options dishes thanks thank what about how only also instead today now right available lah leh ah bro hungry ringgit got anything lunch dinner breakfast hey hi hello".split())
     ranking_words = {"cheapest", "expensive", "highest", "lowest", "priced", "price", "cost", "costliest", "which", "s"}
-    terms = [word for word in re.findall(r"[a-z]+", message)
+    stop.update(('are', 'here', 'foods', 'makanan', 'ada', 'apa'))
+    terms = [word for word in re.findall(r"[a-z]+", search_text)
              if word not in stop and word not in ("what", "whats", "is", "there", "get", "buy")]
     terms = [word for word in terms if word not in ranking_words]
     expensive = bool(re.search(r"\b(expensive|costliest|highest)\b", message))
     ranking = expensive or bool(re.search(r"\b(cheapest|lowest)\b", message))
-    if re.search(r"\b(without|except|exclude|no|not)\b", message):
+    if plan:
+        budget, inclusive, dietary = plan.budget, plan.inclusive, plan.dietary
+        spice = None if plan.spice is None else plan.spice == 'spicy'
+        terms = [term.strip().lower() for term in plan.terms]
+        expensive, ranking = plan.sort == 'price_desc', True
+    if re.search(r"\b(without|except|exclude|no|not)\b", search_text):
         return {"reply": "I can't reliably apply ingredient exclusions yet. Please check ingredients with the merchant. For dietary searches, you can ask for merchant-tagged vegan, vegetarian, halal or gluten-free options.", "action": None}
     if "or" in message.split():
         return {"reply": "Please search one alternative at a time, such as 'find chicken under RM10', then 'find rice under RM10'. I combine requirements in a single search.", "action": None}
-    rows = (await db.execute(
+    query = (
         select(MenuItem, Merchant.name).join(Merchant, Merchant.id == MenuItem.merchant_id)
         .where(MenuItem.is_available == True, Merchant.is_active == True,
                Merchant.is_deleted.is_(False))
-    )).all()
+    )
+    if plan and plan.location:
+        query = query.where(func.lower(Merchant.location).contains(plan.location.lower(), autoescape=True))
+    rows = (await db.execute(query)).all()
     matches = []
     for item, merchant in rows:
+        if spice is not None:
+            tag = re.search(r"Spiciness:\s*([^|\]\n]+)", item.description or "", re.I)
+            label = tag[1].strip().lower() if tag else ''
+            non_spicy = label in ('non-spicy', 'non spicy', 'not spicy')
+            is_spicy = label in ('mild', 'medium', 'hot', 'extra hot', 'spicy', 'very spicy', 'mildly spicy', 'mild spicy', 'medium spicy', 'extra spicy')
+            if _is_beverage(item) or not (is_spicy if spice else non_spicy):
+                continue
         price = float(item.price)
         if budget is not None and (price > budget if inclusive else price >= budget):
             continue
@@ -155,6 +182,8 @@ async def _customer_search(db: AsyncSession, message: str) -> dict:
             continue
         matches.append((price, item.name, merchant))
     if not matches:
+        if plan:
+            return {'reply': COPY[plan.language][1], 'action': None}
         return {"reply": "I couldn't find an available menu item matching all those requirements. Try a different dish, a higher budget, or browse the menus. Dietary searches use merchant labels only.",
                 "action": {"type": "link", "href": "/", "label": "Browse menus"},
                 "search_context": message, "suggestions": ["What about up to RM15?", "How does pickup work?"]}
@@ -162,6 +191,9 @@ async def _customer_search(db: AsyncSession, message: str) -> dict:
     listed = "\n".join(f"• {name} — RM{price:.2f} ({merchant})" for price, name, merchant in ordered[:5])
     note = "\nDietary labels are supplied by merchants; confirm ingredients and allergens with the stall." if dietary else ""
     direction = "highest" if expensive else "lowest"
+    if plan:
+        return {'reply': COPY[plan.language][0] + '\n' + listed,
+                'action': None, 'search_context': plan.query_text()}
     return {"reply": f"Available menu matches, {direction} listed price first (before discounts or add-ons):\n{listed}{note}",
             "action": {"type": "link", "href": "/", "label": "Browse menus"},
             "search_context": message, "suggestions": ["Only vegetarian", "What about under RM8?", "How does pickup work?"]}
@@ -387,6 +419,12 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
     effective_role = role if role != "guest" else "customer"
 
     message = message.lower().replace("’", "'").strip()
+    # Check explicit outside-topic requests before broad keywords such as
+    # "popular", "budget", "support" and "forecast" can route them elsewhere.
+    if re.search(r"\b(latest news|world news|politic\w*|election\w*|president|prime minister|"
+                 r"strait of hormuz|palestine|iran war|write my (?:assignment|essay|homework)|"
+                 r"lottery numbers|horoscope)\b", message):
+        return _outside_topic()
     # Normalize everyday price wording before intent detection and dish matching.
     message = re.sub(r"\b(cheaper|inexpensive|low[ -]cost|budget[ -]friendly|pocket[ -]friendly)\b", "cheap", message)
     message = re.sub(r"\b(lowest|lower)\s+price\b", "cheapest", message)
@@ -423,6 +461,14 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
             return {"reply": f"You're signed in as {user.name}.", "action": None}
         return {"reply": "You're not signed in right now.", "action": {"type": "link", "href": "/login", "label": "Sign in"}}
 
+    from assistant_llm import infer_intent
+    from assistant_search import MenuSearch
+    interpreted = await infer_intent(message)
+    if isinstance(interpreted, MenuSearch):
+        return await _customer_search(db, interpreted.query_text(), interpreted)
+    if interpreted == 'out_of_scope':
+        return _outside_topic()
+
     search_message = _followup_query(message, previous_query)
     if search_message != message:
         return await _customer_search(db, search_message)
@@ -436,7 +482,7 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
 
     if matched not in ("order_status", "faq_pickup", "faq_payment", "faq_refund"):
         budget, _, dietary = _menu_filters(message)
-        if budget is not None or dietary or matched == "value" or re.search(r"\b(find|looking for|i want|i need|do you have|show me|what is there as|hungry|cheapest|expensive|costliest|highest|lowest)\b", message):
+        if budget is not None or dietary or matched == "value" or re.search(r"\b(spicy|pedas|find|looking for|i want|i need|do you have|show me|what is there as|hungry|cheapest|expensive|costliest|highest|lowest)\b", message):
             return await _customer_search(db, message)
 
     if matched is None:
@@ -444,7 +490,9 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
         from assistant_llm import infer_intent
         # Provider output selects existing handlers only; each handler retains
         # its ownership checks. Failure or disabled configuration stays local.
-        inferred = await infer_intent(message) or predict_intent(message)
+        inferred = interpreted or predict_intent(message)
+        if inferred == "out_of_scope":
+            return _outside_topic()
         if inferred == "support":
             return {"reply": "This needs support from the team.", "action": None, "needs_support": True}
         if inferred == "ordering_help":
@@ -495,3 +543,8 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
         return await _admin_platform_sales(db)
 
     return _greeting(role)
+
+
+def _outside_topic():
+    return {"reply": "What would you like help with in Payvolution?", "action": None,
+            "suggestions": SUGGESTIONS["customer"]}

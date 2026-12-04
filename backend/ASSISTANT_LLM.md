@@ -1,5 +1,22 @@
 # Optional hosted chatbot interpreter
 
+## Multilingual menu search
+
+Gemini can now extract combined menu preferences in English, Malay and Chinese
+as a validated MenuSearch object. This is prompt/schema integration with an
+already trained model, not Gemini fine-tuning. All results are fetched by the
+backend, with active-store and availability checks. Dish/store names remain
+unchanged; result headings and empty-result messages use the requested language.
+The model receives no database records. Raw model prose is never displayed.
+
+Price, dietary labels, spice labels and literal location text can be combined.
+There is no reliable inside/outside-campus field, so that request asks for a
+location instead of guessing. General FAQs still use existing English replies.
+Arbitrary multi-turn references are not yet supported; existing local search
+follow-ups remain available when the interpreter abstains. Tests mock language
+extraction and verify filtering; they do not demonstrate live Gemini accuracy.
+Run `python -m unittest test_multilingual_search` alongside existing tests.
+
 The adapter supports Groq and Gemini through their documented compatible chat
 completion endpoints. It is disabled by default. No database migration is needed.
 
@@ -47,3 +64,19 @@ Provider documentation:
 
 Mocked tests verify the adapter contract, not actual model quality. Live bilingual
 comparison and provider-specific model compatibility still require an API key.
+
+## Deployment diagnostics
+
+Provider requests log only provider name and outcome (`accepted`, `abstained`,
+or `unavailable_using_local`). Failure logs include the exception type and HTTP
+status, never the key, question or response body. Check Render logs after a
+question that does not match an existing rule. HTTP 401/403 suggests access or
+key issues; 404 may indicate an unavailable model; 429 indicates quota/rate
+limits. A successful endpoint response alone does not prove Gemini was used.
+Enable INFO logging for `assistant_llm` to see accepted/abstained entries.
+
+Explicit outside-topic questions are redirected before broad keyword routing.
+The hosted classifier also has an `out_of_scope` outcome, distinct from an
+uncertain prediction or provider failure. This does not guarantee detection
+of every paraphrase while offline. Generated opinions and arbitrary external
+answers remain impossible because model prose is never returned to users.
