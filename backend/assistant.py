@@ -154,10 +154,13 @@ async def _customer_search(db: AsyncSession, message: str, plan=None) -> dict:
     query = (
         select(MenuItem, Merchant.name).join(Merchant, Merchant.id == MenuItem.merchant_id)
         .where(MenuItem.is_available == True, Merchant.is_active == True,
-               Merchant.is_deleted.is_(False))
+               Merchant.is_deleted.is_(False), Merchant.is_preview.is_not(True),
+               MenuItem.approval_status == 'approved')
     )
     if plan and plan.location:
         query = query.where(func.lower(Merchant.location).contains(plan.location.lower(), autoescape=True))
+    if plan and plan.merchant:
+        query = query.where(Merchant.name == plan.merchant)
     rows = (await db.execute(query)).all()
     matches = []
     for item, merchant in rows:
@@ -192,8 +195,9 @@ async def _customer_search(db: AsyncSession, message: str, plan=None) -> dict:
     note = "\nDietary labels are supplied by merchants; confirm ingredients and allergens with the stall." if dietary else ""
     direction = "highest" if expensive else "lowest"
     if plan:
+        from assistant_context import encode_context
         return {'reply': COPY[plan.language][0] + '\n' + listed,
-                'action': None, 'search_context': plan.query_text()}
+                'action': None, 'search_context': encode_context('merchant', plan.merchant) if plan.merchant else plan.query_text()}
     return {"reply": f"Available menu matches, {direction} listed price first (before discounts or add-ons):\n{listed}{note}",
             "action": {"type": "link", "href": "/", "label": "Browse menus"},
             "search_context": message, "suggestions": ["Only vegetarian", "What about under RM8?", "How does pickup work?"]}
@@ -467,15 +471,34 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
 
     from assistant_llm import infer_intent
     from assistant_search import MenuSearch
-    interpreted = await infer_intent(message)
+    from assistant_context import decode_context, is_reference
+    context = decode_context(previous_query)
+    referring = context is not None and is_reference(message)
+    if referring and re.search(r'\b(hours|open|close|location|where)\b|几点|幾點|营业|營業|哪里|哪裡|\b(buka|tutup|lokasi)\b', message):
+        target = context['target'] if context['topic'] == 'merchant' else context['merchant']
+        if target:
+            return await lookup(db, KnowledgeLookup(intent='knowledge_lookup', topic='merchant', target=target))
+    if referring and context['topic'] == 'dish' and re.search(r'\b(ingredients|contains|made of|price|cost|available)\b|成分|材料|多少钱|多少錢|还有|還有|\bbahan\b', message):
+        return await lookup(db, KnowledgeLookup(intent='knowledge_lookup', topic='dish',
+                            target=context['target'], merchant=context['merchant']))
+    interpretation_text = message
+    if referring:
+        # Data only: no identity, authorization or instructions are stored here.
+        import json
+        interpretation_text = json.dumps({'question': message, 'public_catalogue_reference': context}, ensure_ascii=False)
+    interpreted = await infer_intent(interpretation_text)
     if isinstance(interpreted, KnowledgeLookup):
         return await lookup(db, interpreted)
     if isinstance(interpreted, MenuSearch):
+        if referring:
+            interpreted.merchant = context['target'] if context['topic'] == 'merchant' else context['merchant']
         return await _customer_search(db, interpreted.query_text(), interpreted)
     if interpreted == 'out_of_scope':
         return _outside_topic()
 
-    search_message = _followup_query(message, previous_query)
+    # Structured context must never be concatenated into a keyword search.
+    legacy_query = None if context or (previous_query or '').lstrip().startswith('{') else previous_query
+    search_message = _followup_query(message, legacy_query)
     if search_message != message:
         return await _customer_search(db, search_message)
 

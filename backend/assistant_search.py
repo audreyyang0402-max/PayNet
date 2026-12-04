@@ -14,6 +14,7 @@ class MenuSearch(BaseModel):
     spice: Literal['spicy', 'non_spicy'] | None = None
     sort: Literal['price_asc', 'price_desc'] = 'price_asc'
     location: str | None = Field(default=None, max_length=100)
+    merchant: str | None = Field(default=None, max_length=120)
     campus_scope: Literal['any', 'inside', 'outside'] = 'any'
 
     def query_text(self):

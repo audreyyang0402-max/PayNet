@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from models import Merchant, MenuItem
+from assistant_context import encode_context
 
 
 # Sources: frontend/src/app/about/page.tsx and components/SiteFooter.tsx.
@@ -34,6 +35,7 @@ class KnowledgeLookup(BaseModel):
     intent: Literal['knowledge_lookup']
     topic: Literal['story', 'credits', 'identity', 'merchant', 'dish']
     target: str = Field(default='', max_length=120)
+    merchant: str | None = Field(default=None, max_length=120)
 
 
 async def lookup(db, plan):
@@ -69,17 +71,21 @@ async def lookup(db, plan):
             if schedule.get('closed_dates'):
                 parts.append('Recorded closure dates: ' + ', '.join(map(str, schedule['closed_dates'])))
         parts.append('Check available pickup slots at checkout; recorded weekly hours do not guarantee the stall is open now.')
-        return {'reply': '\n'.join(parts), 'action': None}
+        return {'reply': '\n'.join(parts), 'action': None,
+                'search_context': encode_context('merchant', name)}
     query = select(MenuItem.name, MenuItem.description, MenuItem.price, MenuItem.is_available, Merchant.name).join(
         Merchant, MenuItem.merchant_id == Merchant.id).where(*public, MenuItem.approval_status == 'approved',
             MenuItem.name.icontains(target, autoescape=True)).limit(6)
+    if plan.merchant:
+        query = query.where(Merchant.name == plan.merchant)
     rows = (await db.execute(query)).all()
     if len(rows) != 1:
         return _choose(rows, dish=True)
     name, description, price, available, merchant = rows[0]
     return {'reply': f'{name} — {merchant}\nRM{float(price):.2f} · {"Available" if available else "Sold out"}\n'
             f'Merchant-provided description: {description or "No description or ingredient list has been provided."}\n'
-            'Descriptions may not list every ingredient. Confirm allergies and cross-contact with the merchant.', 'action': None}
+            'Descriptions may not list every ingredient. Confirm allergies and cross-contact with the merchant.', 'action': None,
+            'search_context': encode_context('dish', name, merchant)}
 
 
 def _choose(rows, dish=False):

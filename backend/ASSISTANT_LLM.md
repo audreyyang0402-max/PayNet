@@ -1,5 +1,25 @@
 # Optional hosted chatbot interpreter
 
+## Follow-up context
+
+Successful single-stall/dish lookups now return a bounded public reference in
+the existing `search_context` response field. The widget already sends that
+field on the next request and clears it with a new conversation. References
+are validated as untrusted input and never carry identity or permissions.
+
+Explicit pronoun follow-ups about hours/location or dish ingredients/price
+repeat the public lookup. Multilingual menu follow-ups can use the reference
+through Gemini and retain an exact stall filter. Clearly new questions do not
+inherit the previous stall. Hidden/deleted stores and unapproved items remain
+excluded. A reference is not a snapshot: current database values are read again.
+
+This remembers one resolved entity, not an unlimited conversation. Multiple
+matching dishes still require clarification; arbitrary pronouns, remembering
+all past preferences and translating every reply are not fully supported.
+The reference name may be sent to the configured provider with the current
+question, subject to the same length/sensitive-input checks. No private records
+or full transcripts are sent. Run `python -m unittest test_assistant_context`.
+
 ## Website knowledge
 
 `assistant_knowledge.py` holds reviewed summaries of the published About page
