@@ -441,7 +441,10 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
 
     if matched is None:
         from assistant_intents import predict_intent
-        inferred = predict_intent(message)
+        from assistant_llm import infer_intent
+        # Provider output selects existing handlers only; each handler retains
+        # its ownership checks. Failure or disabled configuration stays local.
+        inferred = await infer_intent(message) or predict_intent(message)
         if inferred == "support":
             return {"reply": "This needs support from the team.", "action": None, "needs_support": True}
         if inferred == "ordering_help":
