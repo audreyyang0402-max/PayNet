@@ -8,6 +8,7 @@ import time
 
 import httpx
 from assistant_search import MenuSearch
+from assistant_knowledge import KnowledgeLookup
 
 PROVIDERS = {
     'groq': ('https://api.groq.com/openai/v1/chat/completions', 'GROQ_API_KEY'),
@@ -18,6 +19,9 @@ INTENTS = {'out_of_scope', 'ordering_help', 'value', 'popular', 'deals', 'order_
            'faq_pickup', 'faq_payment', 'faq_refund', 'support',
            'merchant_sales', 'merchant_prepare', 'merchant_sold_out', 'merchant_promotion'}
 PROMPT = '''Classify a Payvolution food ordering question in English, Malay, Chinese or mixed language.
+For site story, creator credits, assistant identity, stall bio/location/hours or dish ingredients/details,
+return {"intent":"knowledge_lookup","topic":"story"/"credits"/"identity"/"merchant"/"dish","target":"exact dish or stall name, or empty if unspecified"}.
+Do not invent founders, ingredients, hours or names. The backend retrieves those facts.
 For menu discovery return a menu_search JSON object with:
 intent="menu_search", language="en"/"ms"/"zh", terms=[literal dish keywords],
 budget=number or null, inclusive=boolean, dietary=[vegan/vegetarian/halal/gluten-free],
@@ -82,6 +86,8 @@ async def infer_intent(message):
                 })
                 response.raise_for_status()
                 result = json.loads(response.json()['choices'][0]['message']['content'])
+                if isinstance(result, dict) and result.get('intent') == 'knowledge_lookup':
+                    return KnowledgeLookup.model_validate(result)
                 if isinstance(result, dict) and result.get('intent') == 'menu_search':
                     plan = MenuSearch.model_validate(result)
                     if any(not term.strip() or len(term) > 60 for term in plan.terms):

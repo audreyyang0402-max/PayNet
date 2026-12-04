@@ -419,6 +419,10 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
     effective_role = role if role != "guest" else "customer"
 
     message = message.lower().replace("’", "'").strip()
+    from assistant_knowledge import site_answer, KnowledgeLookup, lookup
+    published_answer = site_answer(message)
+    if published_answer:
+        return published_answer
     # Check explicit outside-topic requests before broad keywords such as
     # "popular", "budget", "support" and "forecast" can route them elsewhere.
     if re.search(r"\b(latest news|world news|politic\w*|election\w*|president|prime minister|"
@@ -464,6 +468,8 @@ async def answer(db: AsyncSession, user: Optional[User], message: str, previous_
     from assistant_llm import infer_intent
     from assistant_search import MenuSearch
     interpreted = await infer_intent(message)
+    if isinstance(interpreted, KnowledgeLookup):
+        return await lookup(db, interpreted)
     if isinstance(interpreted, MenuSearch):
         return await _customer_search(db, interpreted.query_text(), interpreted)
     if interpreted == 'out_of_scope':
