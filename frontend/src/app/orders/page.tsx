@@ -2,7 +2,7 @@
 "use client";
 
 import { BACKEND_URL } from "@/lib/backend-url";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import BackLink from "@/components/BackLink";
 
@@ -68,6 +68,10 @@ export default function OrdersPage() {
   // Customers picking a slot days out kept mistaking it for "today" -- default
   // to showing only today's pickups, with an easy escape hatch to see the rest.
   const [dateFilter, setDateFilter] = useState<DateFilter>("today");
+  // Track which orders were already "ready" so we can fire an alert only on
+  // the transition (not on every poll after it).
+  const prevStatusMap = useRef<Record<string, string>>({});
+  const [readyAlerts, setReadyAlerts] = useState<{ id: string; merchantName: string | null }[]>([]);
 
   useEffect(() => {
     let stopped = false;
@@ -88,8 +92,33 @@ export default function OrdersPage() {
 
         if (!res.ok) throw new Error("Failed to fetch order history.");
 
-        const data = await res.json();
-        if (!stopped) { setOrders(data); setError(null); }
+        const data: Order[] = await res.json();
+        if (!stopped) {
+          setOrders(data);
+          setError(null);
+          // Detect orders that just became "ready" since the last poll.
+          if (!firstLoad) {
+            const newlyReady = data.filter(
+              (o) => o.status === "ready" && prevStatusMap.current[o.id] !== "ready"
+            );
+            if (newlyReady.length > 0) {
+              setReadyAlerts((prev) => [
+                ...prev,
+                ...newlyReady.map((o) => ({ id: o.id, merchantName: o.merchant_name ?? null })),
+              ]);
+              // Browser notification if permission already granted (never ask here)
+              if (typeof window !== "undefined" && Notification.permission === "granted") {
+                newlyReady.forEach((o) => {
+                  new Notification("🍱 Order Ready for Pickup!", {
+                    body: o.merchant_name ? `Your order from ${o.merchant_name} is ready.` : "Your order is ready for pickup.",
+                    icon: "/icons/icon-192x192.png",
+                  });
+                });
+              }
+            }
+          }
+          prevStatusMap.current = Object.fromEntries(data.map((o) => [o.id, o.status]));
+        }
       } catch (err: any) {
         // Only surface an error on the first load — a background refresh
         // hiccup shouldn't blank out a list the customer can already see.
@@ -134,6 +163,25 @@ export default function OrdersPage() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-3xl font-bold text-gray-900">My Order History</h1>
         </div>
+
+        {/* Ready alerts — dismiss individually */}
+        {readyAlerts.map((alert) => (
+          <div key={alert.id} className="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 shadow-sm">
+            <span className="text-2xl">🍱</span>
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-sm">Your order is ready for pickup!</p>
+              {alert.merchantName && <p className="text-xs text-emerald-700">{alert.merchantName}</p>}
+            </div>
+            <Link href={`/orders/${alert.id}`} className="shrink-0 text-xs font-semibold bg-emerald-600 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-700">
+              View →
+            </Link>
+            <button
+              onClick={() => setReadyAlerts((prev) => prev.filter((a) => a.id !== alert.id))}
+              className="shrink-0 text-emerald-500 hover:text-emerald-700 text-lg leading-none cursor-pointer"
+              aria-label="Dismiss"
+            >×</button>
+          </div>
+        ))}
 
         {/* Date filter -- "Today" by default so a slot picked days out never gets mistaken for today's order */}
         <div className="mb-6 flex bg-gray-100 p-1 rounded-xl text-xs font-semibold w-fit">

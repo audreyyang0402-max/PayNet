@@ -399,6 +399,54 @@ export default function Home() {
     () => Object.values(menuItemsByMerchant).flat(),
     [menuItemsByMerchant]
   );
+
+  // One-tap reorder: when the customer lands here via the "Order again" button on
+  // a past order, their previous items are stored in sessionStorage("reorder").
+  // We wait until the relevant merchant's menu has loaded, then bulk-add the items.
+  const reorderApplied = useRef(false);
+  useEffect(() => {
+    if (reorderApplied.current) return;
+    let pending: { merchant_id: string; items: { menu_item_id: string; quantity: number; special_instructions: string }[] } | null = null;
+    try {
+      const raw = sessionStorage.getItem("reorder");
+      if (raw) { pending = JSON.parse(raw); sessionStorage.removeItem("reorder"); }
+    } catch { return; }
+    if (!pending || !pending.items.length) return;
+    const { merchant_id, items: reorderLines } = pending;
+    // Wait until this merchant's menu has finished loading.
+    const menuStatus = menuStatusByMerchant[merchant_id];
+    if (!menuStatus || menuStatus === "loading") return;
+    reorderApplied.current = true;
+    const menuItems = menuItemsByMerchant[merchant_id] ?? [];
+    let added = 0;
+    for (const line of reorderLines) {
+      const menuItem = menuItems.find((mi) => mi.id === line.menu_item_id);
+      if (!menuItem || !menuItem.is_available) continue;
+      for (let q = 0; q < line.quantity; q++) {
+        addToCart(menuItem, line.special_instructions);
+      }
+      added++;
+    }
+    if (added > 0) {
+      setIsMobileCartOpen(true);
+      setToastMessage(`🔁 ${added} item${added !== 1 ? "s" : ""} added from your previous order!`);
+    } else {
+      setToastMessage("Some items from your last order are no longer available.");
+    }
+  // addToCart reads state at call time; reorderApplied.current ensures we fire only once.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menuStatusByMerchant, menuItemsByMerchant]);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const filteredMerchants = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return merchants;
+    return merchants.filter((m) => {
+      if (m.name.toLowerCase().includes(q)) return true;
+      const items = menuItemsByMerchant[m.id] ?? [];
+      return items.some((item) => item.name.toLowerCase().includes(q));
+    });
+  }, [searchQuery, merchants, menuItemsByMerchant]);
   const menusLoading = useMemo(
     () => merchants.some((merchant) => !menuStatusByMerchant[merchant.id] || menuStatusByMerchant[merchant.id] === "loading"),
     [merchants, menuStatusByMerchant]
@@ -763,12 +811,23 @@ export default function Home() {
 
         <div className="grid grid-cols-1 items-start gap-6 ">
           <section id="campus-stalls" tabIndex={-1} aria-label="Campus stalls" className="min-w-0 space-y-4">
-            {merchants.filter(m => !eventMerchantIds.includes(m.id)).length === 0 ? (
+            <div className="relative">
+              <span className="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none" aria-hidden="true">🔍</span>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search stalls or dishes…"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-200"
+                aria-label="Search stalls and menu items"
+              />
+            </div>
+            {filteredMerchants.filter(m => !eventMerchantIds.includes(m.id)).length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                No stalls are available right now.
+                {searchQuery.trim() ? `No stalls or dishes match "${searchQuery.trim()}".` : "No stalls are available right now."}
               </div>
             ) : (
-              merchants
+              filteredMerchants
                 .filter((m) => !eventMerchantIds.includes(m.id))
                 .map((merchant) => {
                   const items = menuItemsByMerchant[merchant.id] ?? [];

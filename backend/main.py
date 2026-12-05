@@ -36,7 +36,7 @@ from PIL import Image, ImageOps
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from database import engine, get_db
-from models import Base, User, Merchant, MenuItem, DailyFoodLog, DailyItemStock, SurplusOffer, PickupSlot, Order, OrderItem, Event, EventMerchant, RefundRequest, RefundAuditEvent, AdminAuditLog, Promotion, Conversation, ConversationMessage, OrderRating
+from models import Base, User, Merchant, MenuItem, DailyFoodLog, DailyItemStock, SurplusOffer, PickupSlot, Order, OrderItem, Event, EventMerchant, RefundRequest, RefundAuditEvent, AdminAuditLog, Promotion, Conversation, ConversationMessage, OrderRating, SDGMetric
 from admin_audit import log_admin_action, is_super_admin
 import messaging
 from promotions import router as promotions_router, MIGRATIONS as PROMOTION_MIGRATIONS, active_promotions, public_offer, discounted_price, money
@@ -3035,6 +3035,7 @@ async def get_order(order_id: UUID, db: AsyncSession = Depends(get_db), current_
     items_data = [
         {
             "id": str(item.id),
+            "menu_item_id": str(item.menu_item_id) if item.menu_item_id else None,
             "name": item.menu_item.name if item.menu_item else "Unknown Dish",
             "quantity": item.quantity,
             "price_at_order": float(item.price_at_order),
@@ -3704,6 +3705,30 @@ async def update_order_status(
                 reference, order_id,
             )
             refund_case = None
+
+    # SDG-11 metrics: record on order completion (best-effort — never blocks the merchant's screen).
+    # Three metric rows per completed order:
+    #   portions_sold  — total items collected (tracks food access / demand fulfilment)
+    #   order_value    — RM total (economic participation proxy)
+    #   surplus_uptake — 1 if any item came from a surplus/rescued offer, else 0
+    if new_status == "completed":
+        try:
+            portions = sum(oi.quantity for oi in order.items)
+            has_surplus = any(getattr(oi, "surplus_offer_id", None) for oi in order.items)
+            for metric_type, value in [
+                ("portions_sold", Decimal(str(portions))),
+                ("order_value",   Decimal(str(order.total_price))),
+                ("surplus_uptake", Decimal("1") if has_surplus else Decimal("0")),
+            ]:
+                db.add(SDGMetric(
+                    order_id=order.id,
+                    metric_type=metric_type,
+                    value=value,
+                ))
+            await db.commit()
+        except Exception:
+            await db.rollback()
+            logger.exception("SDGMetric write failed for order %s — continuing", order_id)
 
     customer = order.customer
     if new_status == "ready" and customer and customer.email and not customer.email.endswith("@" + DELETED_EMAIL_DOMAIN):

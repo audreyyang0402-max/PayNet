@@ -33,6 +33,7 @@ interface OrderDetail {
   } | null;
   items: Array<{
     id: string;
+    menu_item_id?: string | null;
     name: string;
     quantity: number;
     price_at_order: number;
@@ -96,6 +97,8 @@ export default function OrderReceiptPage() {
   const [data, setData] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [justBecameReady, setJustBecameReady] = useState(false);
+  const prevStatus = useRef<string | null>(null);
   const receiptRef = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState<"image" | "pdf" | null>(null);
   const [exportError, setExportError] = useState("");
@@ -150,7 +153,21 @@ export default function OrderReceiptPage() {
         if (!res.ok) throw new Error("Failed to load this order.");
 
         const result = await res.json();
-        if (!stopped) { setData(result); setError(null); }
+        if (!stopped) {
+          setData(result);
+          setError(null);
+          // Detect the "ready" transition so we can flash a banner.
+          if (!firstLoad && result.status === "ready" && prevStatus.current !== "ready") {
+            setJustBecameReady(true);
+            if (typeof window !== "undefined" && Notification.permission === "granted") {
+              new Notification("🍱 Order Ready for Pickup!", {
+                body: result.merchant_name ? `Your order from ${result.merchant_name} is ready.` : "Your order is ready for pickup.",
+                icon: "/icons/icon-192x192.png",
+              });
+            }
+          }
+          prevStatus.current = result.status;
+        }
       } catch (err: any) {
         if (!stopped && firstLoad) setError(err.message);
       } finally {
@@ -290,15 +307,46 @@ export default function OrderReceiptPage() {
       <div className="max-w-xl mx-auto">
         <BackLink href="/orders" className="mb-6">Back to Order History</BackLink>
 
+        {/* "Ready" flash banner — appears when the merchant marks the order ready while the customer has this page open */}
+        {justBecameReady && (
+          <div className="mb-5 flex items-center gap-3 bg-emerald-50 border-2 border-emerald-400 text-emerald-800 rounded-xl px-4 py-4 shadow animate-pulse">
+            <span className="text-3xl">🍱</span>
+            <div className="flex-1">
+              <p className="font-bold text-base">Your order is ready for pickup!</p>
+              <p className="text-sm text-emerald-700">Head to the stall now.</p>
+            </div>
+            <button
+              onClick={() => setJustBecameReady(false)}
+              className="text-emerald-500 hover:text-emerald-700 text-2xl leading-none cursor-pointer"
+              aria-label="Dismiss"
+            >×</button>
+          </div>
+        )}
+
         {/* Reorder shortcut — only shown once the order is done */}
         {data && data.merchant_id && ["completed", "rejected", "cancelled"].includes(data.status) && (
           <div className="mb-5">
-            <a
-              href={`/merchants/${data.merchant_id}?reorder=${data.items.map(i => i.id).join(",")}`}
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  sessionStorage.setItem("reorder", JSON.stringify({
+                    merchant_id: data.merchant_id,
+                    items: data.items
+                      .filter((i) => i.menu_item_id)
+                      .map((i) => ({
+                        menu_item_id: i.menu_item_id!,
+                        quantity: i.quantity,
+                        special_instructions: i.special_instructions ?? "",
+                      })),
+                  }));
+                } catch { /* sessionStorage unavailable — navigate anyway */ }
+                window.location.href = "/";
+              }}
               className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-700 transition"
             >
               🔁 Order again from {data.merchant_name ?? "this stall"}
-            </a>
+            </button>
           </div>
         )}
 
