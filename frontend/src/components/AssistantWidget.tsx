@@ -12,18 +12,19 @@ type Message = { from: "me" | "bot"; text: string; action?: Action; suggestions?
 
 const STARTERS = ["What's popular?", "What's cheap?", "Any deals right now?", "How does pickup work?"];
 
-// Keep the conversation mounted only while signed in so logout clears it.
+// Reset conversation state when signing in or out, but keep the launcher visible.
 export default function AssistantWidget() {
- const signedIn = useSignedIn();
- return signedIn ? <SignedInAssistant /> : null;
+  const signedIn = useSignedIn();
+  return <AssistantPanel key={signedIn ? "member" : "guest"} signedIn={signedIn} />;
 }
 
-function SignedInAssistant() {
+function AssistantPanel({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [signInRequired, setSignInRequired] = useState(false);
   const [searchContext, setSearchContext] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   function choosePhrase(phrase: string) { void send(phrase); }
@@ -34,13 +35,16 @@ function SignedInAssistant() {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, open]);
+  }, [messages, open, signInRequired]);
 
   async function send(text: string) {
-    const token = localStorage.getItem("token");
-    if (!token) return;
     const trimmed = text.trim();
     if (!trimmed || sending) return;
+    const token = localStorage.getItem("token");
+    if (!signedIn || !token) {
+      setSignInRequired(true);
+      return;
+    }
     if (pendingSupport && /^(no|no thanks|no thank you)[.!]?$/i.test(trimmed)) {
       setPendingSupport(null);
       setInput("");
@@ -61,6 +65,10 @@ function SignedInAssistant() {
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ message: question, confirm_support: confirmed, search_context: searchContext, transcript: messages.map(m => `${m.from === "me" ? "User" : "Assistant"}: ${m.text}`).join("\n").slice(-16000) }),
       });
+      if (response.status === 401 || response.status === 403) {
+        setSignInRequired(true);
+        return;
+      }
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(typeof body?.detail === "string" ? body.detail : "Could not reach the assistant.");
@@ -121,6 +129,13 @@ function SignedInAssistant() {
             </div>
           )}
         </div>)}
+        {signInRequired && <div role="status" className="rounded-2xl bg-orange-50 p-3 text-sm text-slate-800">
+          <p>Please sign in or register an account to continue chatting.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href="/login" className="rounded-lg bg-orange-600 px-3 py-2 font-semibold text-white">Sign in</Link>
+            <Link href="/register" className="rounded-lg border border-orange-200 bg-white px-3 py-2 font-semibold text-orange-800">Register</Link>
+          </div>
+        </div>}
         {sending && <p className="text-xs text-slate-400">Thinking…</p>}
         {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
       </div>
