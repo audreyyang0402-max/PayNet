@@ -244,4 +244,18 @@ STARTUP_MIGRATIONS = [
     "ALTER TABLE orders ADD COLUMN IF NOT EXISTS receipt_check JSON",
     "CREATE INDEX IF NOT EXISTS orders_receipt_sha256_idx ON orders (receipt_sha256) WHERE receipt_sha256 IS NOT NULL",
     "CREATE INDEX IF NOT EXISTS orders_receipt_reference_idx ON orders (receipt_reference) WHERE receipt_reference IS NOT NULL",
+    # Customer star ratings for completed orders
+    """
+        CREATE TABLE IF NOT EXISTS order_ratings (
+            id UUID PRIMARY KEY,
+            order_id UUID NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+            customer_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            merchant_id UUID NOT NULL REFERENCES merchants(id) ON DELETE CASCADE,
+            stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+            note TEXT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    """,
+    "CREATE INDEX IF NOT EXISTS order_ratings_merchant_idx ON order_ratings (merchant_id, created_at DESC)",
+    "CREATE INDEX IF NOT EXISTS order_ratings_customer_idx ON order_ratings (customer_id, created_at DESC)",
 ]

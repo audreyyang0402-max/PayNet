@@ -104,6 +104,16 @@ export default function OrderReceiptPage() {
   const [openingChat, setOpeningChat] = useState(false);
   const [chatError, setChatError] = useState("");
 
+  // Rating state
+  const [existingRating, setExistingRating] = useState<{ id: string; stars: number; note: string | null } | null>(null);
+  const [ratingFetched, setRatingFetched] = useState(false);
+  const [hoverStar, setHoverStar] = useState(0);
+  const [pendingStar, setPendingStar] = useState(0);
+  const [ratingNote, setRatingNote] = useState("");
+  const [submittingRating, setSubmittingRating] = useState(false);
+  const [ratingError, setRatingError] = useState("");
+  const [ratingSuccess, setRatingSuccess] = useState(false);
+
   async function openStallChat() {
     if (!orderId) return;
     setOpeningChat(true);
@@ -153,6 +163,55 @@ export default function OrderReceiptPage() {
     const timer = setInterval(() => { if (!document.hidden) fetchOrderDetails(); }, 15_000);
     return () => { stopped = true; clearInterval(timer); };
   }, [orderId]);
+
+  // Fetch existing rating once the order is known to be completed
+  useEffect(() => {
+    if (!orderId || !data || data.status !== "completed" || ratingFetched) return;
+    setRatingFetched(true);
+    (async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${BACKEND_URL}/orders/${orderId}/rating`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return;
+        const result = await res.json();
+        if (result.rating) {
+          setExistingRating(result.rating);
+          setPendingStar(result.rating.stars);
+          setRatingNote(result.rating.note || "");
+        }
+      } catch {
+        // silently ignore — rating UI just shows empty
+      }
+    })();
+  }, [orderId, data, ratingFetched]);
+
+  async function submitRating() {
+    if (!pendingStar || !orderId) return;
+    setSubmittingRating(true);
+    setRatingError("");
+    setRatingSuccess(false);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BACKEND_URL}/orders/${orderId}/rating`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ stars: pendingStar, note: ratingNote.trim() || null }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Could not submit rating.");
+      }
+      const saved = await res.json();
+      setExistingRating(saved);
+      setRatingSuccess(true);
+    } catch (err) {
+      setRatingError(err instanceof Error ? err.message : "Could not submit rating.");
+    } finally {
+      setSubmittingRating(false);
+    }
+  }
 
   // Export libraries (html2canvas + jsPDF) are loaded from CDN on demand, not
   // bundled, so saving a receipt doesn't cost every visitor extra JS.
@@ -240,6 +299,66 @@ export default function OrderReceiptPage() {
             >
               🔁 Order again from {data.merchant_name ?? "this stall"}
             </a>
+          </div>
+        )}
+
+        {/* Star rating — only for completed orders */}
+        {data && data.status === "completed" && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 space-y-3">
+            <h2 className="text-sm font-bold text-amber-900">
+              {existingRating ? "Your rating" : "How was your order?"}
+            </h2>
+            {/* Star picker */}
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  aria-label={`${star} star${star !== 1 ? "s" : ""}`}
+                  onMouseEnter={() => setHoverStar(star)}
+                  onMouseLeave={() => setHoverStar(0)}
+                  onClick={() => { setPendingStar(star); setRatingSuccess(false); }}
+                  className="text-3xl leading-none transition-transform hover:scale-110 focus:outline-none"
+                >
+                  <span className={(hoverStar || pendingStar) >= star ? "text-amber-400" : "text-gray-300"}>
+                    ★
+                  </span>
+                </button>
+              ))}
+              {pendingStar > 0 && (
+                <span className="ml-2 text-sm text-amber-800 font-medium">
+                  {["Terrible", "Poor", "Okay", "Good", "Great!"][pendingStar - 1]}
+                </span>
+              )}
+            </div>
+            {/* Optional note */}
+            {pendingStar > 0 && (
+              <textarea
+                rows={2}
+                maxLength={1000}
+                value={ratingNote}
+                onChange={(e) => setRatingNote(e.target.value)}
+                placeholder="Add a note (optional)"
+                className="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none"
+              />
+            )}
+            {/* Submit */}
+            {pendingStar > 0 && !ratingSuccess && (
+              <button
+                type="button"
+                onClick={submitRating}
+                disabled={submittingRating}
+                className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-amber-600 disabled:opacity-50 transition"
+              >
+                {submittingRating ? "Saving…" : existingRating ? "Update rating" : "Submit rating"}
+              </button>
+            )}
+            {ratingSuccess && (
+              <p className="text-sm font-semibold text-green-700">✓ Thanks for your feedback!</p>
+            )}
+            {ratingError && (
+              <p role="alert" className="text-sm text-red-600">{ratingError}</p>
+            )}
           </div>
         )}
 

@@ -346,6 +346,19 @@ class ConversationMessage(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class OrderRating(Base):
+    """One rating per completed order, submitted by the customer who placed it."""
+    __tablename__ = "order_ratings"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    order_id = Column(UUID(as_uuid=True), ForeignKey("orders.id", ondelete="CASCADE"), nullable=False, unique=True)
+    customer_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    merchant_id = Column(UUID(as_uuid=True), ForeignKey("merchants.id", ondelete="CASCADE"), nullable=False)
+    stars = Column(Integer, nullable=False)  # 1–5
+    note = Column(Text, nullable=True)       # optional free-text
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
 class SDGMetric(Base):
     __tablename__ = "sdg_metrics"
 

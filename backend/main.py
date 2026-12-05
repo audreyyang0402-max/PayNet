@@ -36,7 +36,7 @@ from PIL import Image, ImageOps
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from database import engine, get_db
-from models import Base, User, Merchant, MenuItem, DailyFoodLog, DailyItemStock, SurplusOffer, PickupSlot, Order, OrderItem, Event, EventMerchant, RefundRequest, RefundAuditEvent, AdminAuditLog, Promotion, Conversation, ConversationMessage
+from models import Base, User, Merchant, MenuItem, DailyFoodLog, DailyItemStock, SurplusOffer, PickupSlot, Order, OrderItem, Event, EventMerchant, RefundRequest, RefundAuditEvent, AdminAuditLog, Promotion, Conversation, ConversationMessage, OrderRating
 from admin_audit import log_admin_action, is_super_admin
 import messaging
 from promotions import router as promotions_router, MIGRATIONS as PROMOTION_MIGRATIONS, active_promotions, public_offer, discounted_price, money
@@ -3082,6 +3082,101 @@ async def get_order(order_id: UUID, db: AsyncSession = Depends(get_db), current_
         "receipt_check": order.receipt_check if viewer_role != "customer" else None,
         "pickup_estimate": pickup_estimate,
         "items": items_data
+    }
+
+
+class RatingInput(BaseModel):
+    stars: int = Field(ge=1, le=5)
+    note: Optional[str] = Field(default=None, max_length=1000)
+
+
+@app.post("/orders/{order_id}/rating", status_code=201)
+async def submit_order_rating(
+    order_id: UUID,
+    payload: RatingInput,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Submit or update a 1-5 star rating for a completed order. Customer only."""
+    if current_user.role != "customer":
+        raise HTTPException(status_code=403, detail="Only customers can rate orders.")
+
+    order = await db.get(Order, order_id)
+    if not order or order.customer_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    if order.status != "completed":
+        raise HTTPException(status_code=400, detail="Only completed orders can be rated.")
+
+    existing = (await db.execute(
+        select(OrderRating).where(OrderRating.order_id == order_id)
+    )).scalars().first()
+
+    if existing:
+        # Update in place — customer can revise their rating.
+        existing.stars = payload.stars
+        existing.note = (payload.note or "").strip() or None
+        await db.commit()
+        return {
+            "id": str(existing.id),
+            "stars": existing.stars,
+            "note": existing.note,
+            "created_at": existing.created_at.isoformat() if existing.created_at else None,
+        }
+
+    rating = OrderRating(
+        order_id=order_id,
+        customer_id=current_user.id,
+        merchant_id=order.merchant_id,
+        stars=payload.stars,
+        note=(payload.note or "").strip() or None,
+    )
+    db.add(rating)
+    await db.commit()
+    await db.refresh(rating)
+    return {
+        "id": str(rating.id),
+        "stars": rating.stars,
+        "note": rating.note,
+        "created_at": rating.created_at.isoformat() if rating.created_at else None,
+    }
+
+
+@app.get("/orders/{order_id}/rating")
+async def get_order_rating(
+    order_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Return the existing rating for this order, or null if none."""
+    order = await db.get(Order, order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    # Customers see their own; merchants see ratings for their stall; admins see all.
+    is_owner = order.customer_id == current_user.id
+    is_merchant = current_user.role == "merchant"
+    is_admin = current_user.role == "admin"
+    if not (is_owner or is_admin or is_merchant):
+        raise HTTPException(status_code=403, detail="Access denied.")
+    if is_merchant and not is_admin:
+        merchant = (await db.execute(
+            select(Merchant).where(Merchant.user_id == current_user.id, Merchant.id == order.merchant_id)
+        )).scalars().first()
+        if not merchant:
+            raise HTTPException(status_code=404, detail="Order not found.")
+
+    rating = (await db.execute(
+        select(OrderRating).where(OrderRating.order_id == order_id)
+    )).scalars().first()
+
+    if not rating:
+        return {"rating": None}
+    return {
+        "rating": {
+            "id": str(rating.id),
+            "stars": rating.stars,
+            "note": rating.note,
+            "created_at": rating.created_at.isoformat() if rating.created_at else None,
+        }
     }
 
 
