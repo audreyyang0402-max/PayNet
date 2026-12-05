@@ -1728,7 +1728,7 @@ async def get_frequently_bought_together(item_id: UUID, limit: int = 4, db: Asyn
 
 @app.post("/assistant/ask")
 async def ask_assistant(payload: AssistantQuestion, db: AsyncSession = Depends(get_db),
-                       current_user: Optional[User] = Depends(get_current_user_optional)):
+                       current_user: User = Depends(get_current_user)):
     """Answer grounded questions and save unresolved chats to private support threads."""
     from assistant import answer
     result = await answer(db, current_user, payload.message.strip(), payload.search_context)
@@ -3848,7 +3848,7 @@ async def create_event(
 
 
 @app.get("/events")
-async def list_events(db: AsyncSession = Depends(get_db)):
+async def list_events(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     result = await db.execute(
         select(Event).where(Event.is_active.is_(True)).order_by(Event.event_date.desc())
     )
@@ -3870,7 +3870,7 @@ async def list_events(db: AsyncSession = Depends(get_db)):
 
 
 @app.get("/events/featured-merchants")
-async def featured_event_merchants(db: AsyncSession = Depends(get_db)):
+async def featured_event_merchants(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     # Only vendors deliberately assigned by an administrator belong in the
     # Payvolution widget. Everyone else remains in Browse Campus Stalls.
     now = datetime.now(timezone.utc)
@@ -3904,7 +3904,7 @@ async def admin_merchants(db: AsyncSession = Depends(get_db), current_user: User
 
 
 @app.get("/events/{event_id}")
-async def get_event(event_id: UUID, db: AsyncSession = Depends(get_db)):
+async def get_event(event_id: UUID, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     event = await db.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event not found.")
@@ -3941,7 +3941,7 @@ async def get_event(event_id: UUID, db: AsyncSession = Depends(get_db)):
 
 
 @app.get("/events/{event_id}/merchants")
-async def get_event_merchants(event_id: UUID, db: AsyncSession = Depends(get_db)):
+async def get_event_merchants(event_id: UUID, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     event = await db.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event not found.")

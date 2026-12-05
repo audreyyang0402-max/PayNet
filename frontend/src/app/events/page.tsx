@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSignedIn } from "@/lib/use-signed-in";
 import Link from "next/link";
 import BackLink from "@/components/BackLink";
 import { BACKEND_URL } from "@/lib/backend-url";
@@ -15,6 +16,7 @@ type Shop = {
 };
 
 export default function EventsPage() {
+ const signedIn = useSignedIn();
   const [events, setEvents] = useState<CampusEvent[]>([]);
   const [selected, setSelected] = useState("");
   const [shops, setShops] = useState<Shop[]>([]);
@@ -22,10 +24,11 @@ export default function EventsPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!signedIn) return;
     let cancelled = false;
     async function load() {
       try {
-        const response = await fetch(`${BACKEND_URL}/events`, { cache: "no-store" });
+        const response = await fetch(`${BACKEND_URL}/events`, { cache: "no-store", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
         if (!response.ok) throw new Error("Could not load campus events.");
         const all = (await response.json() as CampusEvent[])
           .filter(event => new Date(event.end_time).getTime() >= Date.now());
@@ -40,15 +43,16 @@ export default function EventsPage() {
     }
     void load();
     return () => { cancelled = true; };
-  }, []);
+  }, [signedIn]);
 
   useEffect(() => {
+    if (!signedIn) return;
     if (!selected) return;
     let cancelled = false;
     async function loadVendors() {
       setLoading(true); setError(""); setShops([]);
       try {
-        const response = await fetch(`${BACKEND_URL}/events/${selected}/merchants`, { cache: "no-store" });
+        const response = await fetch(`${BACKEND_URL}/events/${selected}/merchants`, { cache: "no-store", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
         if (!response.ok) throw new Error("Could not load event vendors.");
         if (!cancelled) setShops(await response.json());
       } catch (cause) {
@@ -59,8 +63,9 @@ export default function EventsPage() {
     }
     void loadVendors();
     return () => { cancelled = true; };
-  }, [selected]);
+  }, [selected, signedIn]);
 
+  if (!signedIn) return <main className="p-8 text-center"><Link href="/login">Sign in to view events</Link></main>;
   const selectedEvent = events.find(event => event.id === selected);
 
   return (

@@ -1,4 +1,6 @@
 "use client";
+import { useSignedIn } from "@/lib/use-signed-in";
+
 
 import { BACKEND_URL } from "@/lib/backend-url";
 import { getErrorMessage } from "@/lib/errors";
@@ -104,10 +106,13 @@ export default function Home() {
     const timer = window.setInterval(() => { if (!document.hidden) void loadSurplus(); }, 20000);
     return () => { cancelled = true; window.clearInterval(timer); };
   }, []);
+  const signedIn = useSignedIn();
   const [eventMerchantIds, setEventMerchantIds] = useState<string[]>([]);
   const [activeEvent, setActiveEvent] = useState<ActiveEvent | null>(null);
   useEffect(() => {
-    fetch(`${BACKEND_URL}/events`)
+    if (!signedIn) { setActiveEvent(null); setEventMerchantIds([]); return; }
+    const headers = { Authorization: `Bearer ${localStorage.getItem("token")}` };
+    fetch(`${BACKEND_URL}/events`, { headers })
       .then(r => r.ok ? r.json() : [])
       .then((evs: ActiveEvent[]) => {
         const now = Date.now();
@@ -115,11 +120,11 @@ export default function Home() {
         setActiveEvent(live || null);
       })
       .catch(() => {});
-    fetch(`${BACKEND_URL}/events/featured-merchants`).then(r => {
+    fetch(`${BACKEND_URL}/events/featured-merchants`, { headers }).then(r => {
       if (!r.ok) throw new Error("Events unavailable");
       return r.json();
     }).then(rows => setEventMerchantIds(rows.map((m: Merchant) => m.id))).catch(() => {});
-  }, []);
+  }, [signedIn]);
   const [selectedMerchantId, setSelectedMerchantId] = useState<string | null>(null);
   const [menuItemsByMerchant, setMenuItemsByMerchant] = useState<Record<string, MenuItem[]>>({});
   const [menuStatusByMerchant, setMenuStatusByMerchant] = useState<Record<string, MenuLoadStatus>>({});
@@ -141,7 +146,7 @@ export default function Home() {
 
   const [userProfilePic, setUserProfilePic] = useState<string | null>(null);
   const [userDisplayName, setUserDisplayName] = useState<string>("");
-  const [signedIn, setSignedIn] = useState(false);
+
 
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(true);
@@ -155,7 +160,7 @@ export default function Home() {
       const preferred = localStorage.getItem("preferredName");
       const savedName = localStorage.getItem("userName");
       setUserDisplayName(preferred || savedName || "Profile");
-      setSignedIn(Boolean(localStorage.getItem("token")));
+
     }
   }, []);
 
@@ -612,14 +617,14 @@ export default function Home() {
           </Link>
 
           <nav aria-label="Marketplace navigation" className="marketplace-navigation hidden lg:flex flex-wrap items-center gap-2 sm:gap-3">
-            <Link href="/events" className="rounded-xl bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800">Events</Link>
+            {signedIn && <Link href="/events" className="rounded-xl bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800">Events</Link>}
             <Link href="/about" className="rounded-xl bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">About us</Link>
-              <Link href={signedIn ? "/messages" : "/login"} title={signedIn ? "View your messages" : "Sign in to view your messages"} className="relative rounded-xl bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-800">
+              {signedIn && <Link href="/messages" title="View your messages" className="relative rounded-xl bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-800">
                 Messages
                 {signedIn && unreadMessages > 0 && (
                   <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-600 px-1 text-[10px] font-black text-white">{unreadMessages}</span>
                 )}
-              </Link>
+              </Link>}
             <button
               type="button"
               onClick={() => setIsMobileCartOpen(true)}
@@ -683,7 +688,7 @@ export default function Home() {
           </div>
         )}
 
-        {activeEvent && (
+        {signedIn && activeEvent && (
           <div className="relative overflow-hidden rounded-2xl shadow-md w-full text-white"
             style={activeEvent.banner_image_url
               ? { backgroundImage: `url(${activeEvent.banner_image_url})`, backgroundSize: "cover", backgroundPosition: "center" }

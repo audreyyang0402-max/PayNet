@@ -1,10 +1,12 @@
-"""Check public chatbot behaviour without logging in or creating support tickets.
+"""Check guest access rejection, or signed-in chatbot behaviour with ASSISTANT_TEST_TOKEN.
 
 Usage: python backend/check_assistant_deployment.py https://payvolution.onrender.com
 """
 import json
+import os
 import sys
 import urllib.request
+import urllib.error
 
 
 def main():
@@ -15,15 +17,20 @@ def main():
          and not r.get('confirm_support_required')),
     ]
     failed = False
+    token = os.environ.get('ASSISTANT_TEST_TOKEN')
     for question, accepts in checks:
         try:
             request = urllib.request.Request(
                 base + '/assistant/ask',
                 data=json.dumps({'message': question, 'confirm_support': False}).encode(),
-                headers={'Content-Type': 'application/json'}, method='POST')
+                headers={'Content-Type': 'application/json', **({'Authorization': f'Bearer {token}'} if token else {})}, method='POST')
             with urllib.request.urlopen(request, timeout=30) as response:
-                passed = accepts(json.load(response))
+                passed = bool(token) and accepts(json.load(response))
             print(f'{"PASS" if passed else "FAIL"}: {question}')
+            failed |= not passed
+        except urllib.error.HTTPError as error:
+            passed = not token and error.code in (401, 403)
+            print(f'{"PASS" if passed else "FAIL"}: authentication check ({error.code})')
             failed |= not passed
         except Exception as error:
             print(f'FAIL: {question}: {type(error).__name__}')

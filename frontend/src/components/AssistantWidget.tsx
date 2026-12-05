@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSignedIn } from "@/lib/use-signed-in";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
@@ -11,12 +12,13 @@ type Message = { from: "me" | "bot"; text: string; action?: Action; suggestions?
 
 const STARTERS = ["What's popular?", "What's cheap?", "Any deals right now?", "How does pickup work?"];
 
-// A small, rule-based (keyword-matched) assistant on the backend -- not an
-// LLM call, so it only ever answers from real data already computed
-// elsewhere (recommendations, food planning, analytics) and never takes an
-// action on your behalf. Available everywhere (customer, merchant, admin);
-// the backend decides what it can answer based on who's signed in.
+// Keep the conversation mounted only while signed in so logout clears it.
 export default function AssistantWidget() {
+ const signedIn = useSignedIn();
+ return signedIn ? <SignedInAssistant /> : null;
+}
+
+function SignedInAssistant() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -35,6 +37,8 @@ export default function AssistantWidget() {
   }, [messages, open]);
 
   async function send(text: string) {
+    const token = localStorage.getItem("token");
+    if (!token) return;
     const trimmed = text.trim();
     if (!trimmed || sending) return;
     if (pendingSupport && /^(no|no thanks|no thank you)[.!]?$/i.test(trimmed)) {
@@ -51,7 +55,7 @@ export default function AssistantWidget() {
     setSending(true);
     setError("");
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
       const response = await fetch(`${BACKEND_URL}/assistant/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -62,6 +66,7 @@ export default function AssistantWidget() {
         throw new Error(typeof body?.detail === "string" ? body.detail : "Could not reach the assistant.");
       }
       const result: { confirm_support_required?: boolean; reply: string; action: Action; suggestions?: string[]; search_context?: string } = await response.json();
+      if (localStorage.getItem("token") !== token) return;
       setPendingSupport(result.confirm_support_required ? question : null);
       setSearchContext(result.search_context ?? null);
       setMessages((current) => [...current, { from: "bot", text: result.reply, action: result.action, suggestions: result.suggestions }]);

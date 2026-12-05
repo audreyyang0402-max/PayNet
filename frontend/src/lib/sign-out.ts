@@ -5,4 +5,5 @@ export function signOut() {
   for (const key of ["token", "user_id", "userRole", "userName"]) {
     localStorage.removeItem(key);
   }
+  window.dispatchEvent(new Event("auth-change"));
 }

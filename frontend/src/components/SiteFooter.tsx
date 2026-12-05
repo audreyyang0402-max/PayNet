@@ -4,6 +4,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSignedIn } from "@/lib/use-signed-in";
 import Link from "next/link";
 import {
   TERMS_TITLE,
@@ -16,6 +17,7 @@ import {
 } from "@/lib/terms-content";
 
 export default function SiteFooter() {
+ const signedIn = useSignedIn();
   const [tcOpen, setTcOpen] = useState(false);
 
   return (
@@ -43,7 +45,7 @@ export default function SiteFooter() {
                 <p className="font-bold uppercase tracking-widest text-stone-400">Platform</p>
                 <Link href="/" className="block hover:text-orange-600 transition-colors">Marketplace</Link>
                 <Link href="/about" className="block hover:text-orange-600 transition-colors">About Us</Link>
-                <Link href="/events" className="block hover:text-orange-600 transition-colors">Events</Link>
+                {signedIn && <Link href="/events" className="block hover:text-orange-600 transition-colors">Events</Link>}
                 <Link href="/profile" className="block hover:text-orange-600 transition-colors">My Profile</Link>
                 <Link href="/orders" className="block hover:text-orange-600 transition-colors">My Orders</Link>
               </div>

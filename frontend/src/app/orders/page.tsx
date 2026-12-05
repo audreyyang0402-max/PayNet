@@ -235,6 +235,7 @@ export default function OrdersPage() {
                       </a>
                     )}
                   </div>
+                </div>
               </Link>
             );
           })}
