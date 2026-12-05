@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import FoodDetailsDialog from "@/components/FoodDetailsDialog";
 import { BACKEND_URL } from "@/lib/backend-url";
@@ -41,6 +41,7 @@ interface CartLine {
 
 export default function MerchantMenuPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const id = params?.id as string;
 
   const [merchant, setMerchant] = useState<Merchant | null>(null);
@@ -62,7 +63,20 @@ export default function MerchantMenuPage() {
     ])
       .then(([m, itms]) => {
         setMerchant(m);
-        setItems(Array.isArray(itms) ? itms : []);
+        const menuItems: MenuItem[] = Array.isArray(itms) ? itms : [];
+        setItems(menuItems);
+
+        // Auto-add previous order items when arriving from "Order again"
+        const reorderParam = searchParams?.get("reorder");
+        if (reorderParam) {
+          const ids = reorderParam.split(",").filter(Boolean);
+          const toAdd = menuItems.filter(item => ids.includes(item.id) && item.is_available);
+          if (toAdd.length > 0) {
+            setCart(toAdd.map(item => ({ item, quantity: 1, specialInstructions: "" })));
+            setToast(`${toAdd.length} item${toAdd.length > 1 ? "s" : ""} added from your previous order`);
+            setTimeout(() => setToast(""), 3000);
+          }
+        }
       })
       .catch(() => setError("Could not load this store's menu."))
       .finally(() => setLoading(false));

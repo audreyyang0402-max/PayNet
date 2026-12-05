@@ -214,19 +214,27 @@ export default function OrdersPage() {
                       {order.status}
                     </span>
                   </div>
-                  <div className="text-right shrink-0">
+                  <div className="text-right shrink-0 flex flex-col items-end gap-1">
                     <span className="text-lg font-bold text-gray-900">
                       RM {Number(order.total_price).toFixed(2)}
                     </span>
                     {isDraft ? (
-                      <p className="text-xs text-amber-600 font-bold mt-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200 inline-block">
+                      <p className="text-xs text-amber-600 font-bold bg-amber-50 px-2 py-1 rounded-lg border border-amber-200 inline-block">
                         Complete Payment →
                       </p>
                     ) : (
-                      <p className="text-xs text-blue-600 font-medium mt-1">View Receipt →</p>
+                      <p className="text-xs text-blue-600 font-medium">View Receipt →</p>
+                    )}
+                    {["completed", "rejected", "cancelled"].includes(order.status) && order.merchant_id && (
+                      <a
+                        href={`/merchants/${order.merchant_id}`}
+                        onClick={e => e.stopPropagation()}
+                        className="text-xs font-semibold text-orange-600 hover:underline"
+                      >
+                        Order again
+                      </a>
                     )}
                   </div>
-                </div>
               </Link>
             );
           })}

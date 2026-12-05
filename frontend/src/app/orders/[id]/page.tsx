@@ -231,6 +231,18 @@ export default function OrderReceiptPage() {
       <div className="max-w-xl mx-auto">
         <BackLink href="/orders" className="mb-6">Back to Order History</BackLink>
 
+        {/* Reorder shortcut — only shown once the order is done */}
+        {data && data.merchant_id && ["completed", "rejected", "cancelled"].includes(data.status) && (
+          <div className="mb-5">
+            <a
+              href={`/merchants/${data.merchant_id}?reorder=${data.items.map(i => i.id).join(",")}`}
+              className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-700 transition"
+            >
+              🔁 Order again from {data.merchant_name ?? "this stall"}
+            </a>
+          </div>
+        )}
+
         {loading && <p className="text-gray-500">Loading order...</p>}
         {error && <div className="bg-red-50 text-red-600 p-4 rounded-xl mb-4 border border-red-100">{error}</div>}
 
