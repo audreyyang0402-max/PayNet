@@ -614,14 +614,12 @@ export default function Home() {
           <nav aria-label="Marketplace navigation" className="marketplace-navigation hidden lg:flex flex-wrap items-center gap-2 sm:gap-3">
             <Link href="/events" className="rounded-xl bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800">Events</Link>
             <Link href="/about" className="rounded-xl bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800">About us</Link>
-            {signedIn && (
-              <Link href="/messages" className="relative rounded-xl bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-800">
+              <Link href={signedIn ? "/messages" : "/login"} title={signedIn ? "View your messages" : "Sign in to view your messages"} className="relative rounded-xl bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-800">
                 Messages
-                {unreadMessages > 0 && (
+                {signedIn && unreadMessages > 0 && (
                   <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-600 px-1 text-[10px] font-black text-white">{unreadMessages}</span>
                 )}
               </Link>
-            )}
             <button
               type="button"
               onClick={() => setIsMobileCartOpen(true)}

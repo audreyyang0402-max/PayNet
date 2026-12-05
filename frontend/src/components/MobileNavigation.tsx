@@ -30,7 +30,7 @@ export default function MobileNavigation({ signedIn, unread, cartCount, onCart, 
         <div className="mb-5 flex items-center justify-between"><h2 id="mobile-navigation-title" className="text-lg font-bold">Your campus</h2><button autoFocus type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">×</button></div>
         <nav aria-label="Mobile navigation" className="space-y-2">
           <Link onClick={() => setOpen(false)} href={signedIn ? "/profile" : "/login"} className={`${item} bg-orange-50`}>{signedIn ? "My account" : "Log in"}</Link>
-          {signedIn && <Link onClick={() => setOpen(false)} href="/messages" className={item}>Messages{unread > 0 && <span className="rounded-full bg-orange-600 px-2 py-1 text-xs text-white">{unread} unread</span>}</Link>}
+          <Link onClick={() => setOpen(false)} href={signedIn ? "/messages" : "/login"} title={signedIn ? "View your messages" : "Sign in to view your messages"} className={item}>Messages{signedIn && unread > 0 && <span className="rounded-full bg-orange-600 px-2 py-1 text-xs text-white">{unread} unread</span>}</Link>
           <Link onClick={() => setOpen(false)} href="/events" className={item}>Events</Link>
           <Link onClick={() => setOpen(false)} href="/about" className={item}>About us</Link>
         </nav>

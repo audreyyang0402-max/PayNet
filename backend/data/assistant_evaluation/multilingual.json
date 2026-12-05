@@ -1,0 +1,2384 @@
+[
+  {
+    "id": "01-en",
+    "scenario": "01",
+    "language": "en",
+    "split": "development",
+    "text": "Meals below RM9 please",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 9.0,
+      "inclusive": false,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "01-ms",
+    "scenario": "01",
+    "language": "ms",
+    "split": "development",
+    "text": "Makanan bawah RM9",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 9.0,
+      "inclusive": false,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "01-zh",
+    "scenario": "01",
+    "language": "zh",
+    "split": "development",
+    "text": "请找低于RM9的餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 9.0,
+      "inclusive": false,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "02-en",
+    "scenario": "02",
+    "language": "en",
+    "split": "development",
+    "text": "Food costing at most RM12",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 12.0,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "02-ms",
+    "scenario": "02",
+    "language": "ms",
+    "split": "development",
+    "text": "Makanan maksimum RM12",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 12.0,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "02-zh",
+    "scenario": "02",
+    "language": "zh",
+    "split": "development",
+    "text": "餐点最多RM12",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 12.0,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "03-en",
+    "scenario": "03",
+    "language": "en",
+    "split": "development",
+    "text": "Show food from cheapest first",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "03-ms",
+    "scenario": "03",
+    "language": "ms",
+    "split": "development",
+    "text": "Susun makanan paling murah dahulu",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "03-zh",
+    "scenario": "03",
+    "language": "zh",
+    "split": "development",
+    "text": "餐点按最便宜排序",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "04-en",
+    "scenario": "04",
+    "language": "en",
+    "split": "development",
+    "text": "Show the most expensive dishes first",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_desc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "04-ms",
+    "scenario": "04",
+    "language": "ms",
+    "split": "development",
+    "text": "Hidangan paling mahal dahulu",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_desc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "04-zh",
+    "scenario": "04",
+    "language": "zh",
+    "split": "development",
+    "text": "先看最贵的餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_desc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "05-en",
+    "scenario": "05",
+    "language": "en",
+    "split": "holdout",
+    "text": "Vegetarian meals please",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "05-ms",
+    "scenario": "05",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Makanan vegetarian sahaja",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "05-zh",
+    "scenario": "05",
+    "language": "zh",
+    "split": "holdout",
+    "text": "请找素食",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "06-en",
+    "scenario": "06",
+    "language": "en",
+    "split": "development",
+    "text": "Only vegan dishes",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegan"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "06-ms",
+    "scenario": "06",
+    "language": "ms",
+    "split": "development",
+    "text": "Hidangan vegan sahaja",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegan"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "06-zh",
+    "scenario": "06",
+    "language": "zh",
+    "split": "development",
+    "text": "只要纯素餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegan"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "07-en",
+    "scenario": "07",
+    "language": "en",
+    "split": "development",
+    "text": "Halal labelled meals",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "halal"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "07-ms",
+    "scenario": "07",
+    "language": "ms",
+    "split": "development",
+    "text": "Makanan berlabel halal",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "halal"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "07-zh",
+    "scenario": "07",
+    "language": "zh",
+    "split": "development",
+    "text": "有清真标签的餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "halal"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "08-en",
+    "scenario": "08",
+    "language": "en",
+    "split": "development",
+    "text": "Gluten free labelled food",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "gluten-free"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "08-ms",
+    "scenario": "08",
+    "language": "ms",
+    "split": "development",
+    "text": "Makanan berlabel bebas gluten",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "gluten-free"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "08-zh",
+    "scenario": "08",
+    "language": "zh",
+    "split": "development",
+    "text": "标注无麸质的餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "gluten-free"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "09-en",
+    "scenario": "09",
+    "language": "en",
+    "split": "development",
+    "text": "Show spicy dishes",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": "spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "09-ms",
+    "scenario": "09",
+    "language": "ms",
+    "split": "development",
+    "text": "Cari hidangan pedas",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": "spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "09-zh",
+    "scenario": "09",
+    "language": "zh",
+    "split": "development",
+    "text": "找辣的餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": "spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "10-en",
+    "scenario": "10",
+    "language": "en",
+    "split": "holdout",
+    "text": "Meals that are not spicy",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": "non_spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "10-ms",
+    "scenario": "10",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Makanan yang tidak pedas",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": "non_spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "10-zh",
+    "scenario": "10",
+    "language": "zh",
+    "split": "holdout",
+    "text": "找不辣的餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": "non_spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "11-en",
+    "scenario": "11",
+    "language": "en",
+    "split": "development",
+    "text": "Vegetarian dishes under RM7",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 7.0,
+      "inclusive": false,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "11-ms",
+    "scenario": "11",
+    "language": "ms",
+    "split": "development",
+    "text": "Vegetarian bawah RM7",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 7.0,
+      "inclusive": false,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "11-zh",
+    "scenario": "11",
+    "language": "zh",
+    "split": "development",
+    "text": "低于RM7的素食",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 7.0,
+      "inclusive": false,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "12-en",
+    "scenario": "12",
+    "language": "en",
+    "split": "development",
+    "text": "Vegan food at most RM15",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 15.0,
+      "inclusive": true,
+      "dietary": [
+        "vegan"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "12-ms",
+    "scenario": "12",
+    "language": "ms",
+    "split": "development",
+    "text": "Vegan maksimum RM15",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 15.0,
+      "inclusive": true,
+      "dietary": [
+        "vegan"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "12-zh",
+    "scenario": "12",
+    "language": "zh",
+    "split": "development",
+    "text": "最多RM15的纯素食物",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 15.0,
+      "inclusive": true,
+      "dietary": [
+        "vegan"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "13-en",
+    "scenario": "13",
+    "language": "en",
+    "split": "development",
+    "text": "Spicy vegetarian meals",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": "spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "13-ms",
+    "scenario": "13",
+    "language": "ms",
+    "split": "development",
+    "text": "Vegetarian yang pedas",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": "spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "13-zh",
+    "scenario": "13",
+    "language": "zh",
+    "split": "development",
+    "text": "辣的素食餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": "spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "14-en",
+    "scenario": "14",
+    "language": "en",
+    "split": "development",
+    "text": "Non spicy halal meals",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "halal"
+      ],
+      "spice": "non_spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "14-ms",
+    "scenario": "14",
+    "language": "ms",
+    "split": "development",
+    "text": "Makanan halal tidak pedas",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "halal"
+      ],
+      "spice": "non_spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "14-zh",
+    "scenario": "14",
+    "language": "zh",
+    "split": "development",
+    "text": "不辣的清真餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "halal"
+      ],
+      "spice": "non_spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "15-en",
+    "scenario": "15",
+    "language": "en",
+    "split": "holdout",
+    "text": "Spicy dishes below RM11",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 11.0,
+      "inclusive": false,
+      "dietary": [],
+      "spice": "spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "15-ms",
+    "scenario": "15",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Hidangan pedas bawah RM11",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 11.0,
+      "inclusive": false,
+      "dietary": [],
+      "spice": "spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "15-zh",
+    "scenario": "15",
+    "language": "zh",
+    "split": "holdout",
+    "text": "低于RM11的辣餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 11.0,
+      "inclusive": false,
+      "dietary": [],
+      "spice": "spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "16-en",
+    "scenario": "16",
+    "language": "en",
+    "split": "development",
+    "text": "Food at Boulevard",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": "Boulevard",
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "16-ms",
+    "scenario": "16",
+    "language": "ms",
+    "split": "development",
+    "text": "Makanan di Boulevard",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": "Boulevard",
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "16-zh",
+    "scenario": "16",
+    "language": "zh",
+    "split": "development",
+    "text": "Boulevard的餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": "Boulevard",
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "17-en",
+    "scenario": "17",
+    "language": "en",
+    "split": "development",
+    "text": "Meals outside campus",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "outside",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "17-ms",
+    "scenario": "17",
+    "language": "ms",
+    "split": "development",
+    "text": "Makanan di luar kampus",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "outside",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "17-zh",
+    "scenario": "17",
+    "language": "zh",
+    "split": "development",
+    "text": "校外的餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "outside",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "18-en",
+    "scenario": "18",
+    "language": "en",
+    "split": "development",
+    "text": "Food inside campus",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "inside",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "18-ms",
+    "scenario": "18",
+    "language": "ms",
+    "split": "development",
+    "text": "Makanan dalam kampus",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "inside",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "18-zh",
+    "scenario": "18",
+    "language": "zh",
+    "split": "development",
+    "text": "校内的餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "inside",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "19-en",
+    "scenario": "19",
+    "language": "en",
+    "split": "development",
+    "text": "Vegan options outside campus",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegan"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "outside",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "19-ms",
+    "scenario": "19",
+    "language": "ms",
+    "split": "development",
+    "text": "Pilihan vegan luar kampus",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegan"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "outside",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "19-zh",
+    "scenario": "19",
+    "language": "zh",
+    "split": "development",
+    "text": "校外的纯素餐点",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": null,
+      "inclusive": true,
+      "dietary": [
+        "vegan"
+      ],
+      "spice": null,
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "outside",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "20-en",
+    "scenario": "20",
+    "language": "en",
+    "split": "holdout",
+    "text": "Non spicy vegetarian dishes at most RM13",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 13.0,
+      "inclusive": true,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": "non_spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "en"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "20-ms",
+    "scenario": "20",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Vegetarian tidak pedas maksimum RM13",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 13.0,
+      "inclusive": true,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": "non_spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "ms"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "20-zh",
+    "scenario": "20",
+    "language": "zh",
+    "split": "holdout",
+    "text": "最多RM13的不辣素食",
+    "expected": {
+      "intent": "menu_search",
+      "terms": [],
+      "budget": 13.0,
+      "inclusive": true,
+      "dietary": [
+        "vegetarian"
+      ],
+      "spice": "non_spicy",
+      "sort": "price_asc",
+      "location": null,
+      "merchant": null,
+      "campus_scope": "any",
+      "language": "zh"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "21-en",
+    "scenario": "21",
+    "language": "en",
+    "split": "development",
+    "text": "Guide me through my first purchase",
+    "expected": {
+      "intent": "ordering_help"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "21-ms",
+    "scenario": "21",
+    "language": "ms",
+    "split": "development",
+    "text": "Bimbing saya buat pesanan pertama",
+    "expected": {
+      "intent": "ordering_help"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "21-zh",
+    "scenario": "21",
+    "language": "zh",
+    "split": "development",
+    "text": "教我第一次下单",
+    "expected": {
+      "intent": "ordering_help"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "22-en",
+    "scenario": "22",
+    "language": "en",
+    "split": "development",
+    "text": "How does checkout work here?",
+    "expected": {
+      "intent": "ordering_help"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "22-ms",
+    "scenario": "22",
+    "language": "ms",
+    "split": "development",
+    "text": "Bagaimana checkout di sini?",
+    "expected": {
+      "intent": "ordering_help"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "22-zh",
+    "scenario": "22",
+    "language": "zh",
+    "split": "development",
+    "text": "这里如何结账？",
+    "expected": {
+      "intent": "ordering_help"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "23-en",
+    "scenario": "23",
+    "language": "en",
+    "split": "development",
+    "text": "What are students ordering most?",
+    "expected": {
+      "intent": "popular"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "23-ms",
+    "scenario": "23",
+    "language": "ms",
+    "split": "development",
+    "text": "Apa paling banyak dipesan pelajar?",
+    "expected": {
+      "intent": "popular"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "23-zh",
+    "scenario": "23",
+    "language": "zh",
+    "split": "development",
+    "text": "学生点得最多的是什么？",
+    "expected": {
+      "intent": "popular"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "24-en",
+    "scenario": "24",
+    "language": "en",
+    "split": "development",
+    "text": "Which meals are campus favourites?",
+    "expected": {
+      "intent": "popular"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "24-ms",
+    "scenario": "24",
+    "language": "ms",
+    "split": "development",
+    "text": "Hidangan mana kegemaran kampus?",
+    "expected": {
+      "intent": "popular"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "24-zh",
+    "scenario": "24",
+    "language": "zh",
+    "split": "development",
+    "text": "校园最受欢迎的餐点有哪些？",
+    "expected": {
+      "intent": "popular"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "25-en",
+    "scenario": "25",
+    "language": "en",
+    "split": "holdout",
+    "text": "Are there discounts today?",
+    "expected": {
+      "intent": "deals"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "25-ms",
+    "scenario": "25",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Ada diskaun hari ini?",
+    "expected": {
+      "intent": "deals"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "25-zh",
+    "scenario": "25",
+    "language": "zh",
+    "split": "holdout",
+    "text": "今天有优惠吗？",
+    "expected": {
+      "intent": "deals"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "26-en",
+    "scenario": "26",
+    "language": "en",
+    "split": "development",
+    "text": "Any ongoing meal promotions?",
+    "expected": {
+      "intent": "deals"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "26-ms",
+    "scenario": "26",
+    "language": "ms",
+    "split": "development",
+    "text": "Ada promosi makanan sekarang?",
+    "expected": {
+      "intent": "deals"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "26-zh",
+    "scenario": "26",
+    "language": "zh",
+    "split": "development",
+    "text": "现在有什么餐点促销？",
+    "expected": {
+      "intent": "deals"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "27-en",
+    "scenario": "27",
+    "language": "en",
+    "split": "development",
+    "text": "Has my latest order finished cooking?",
+    "expected": {
+      "intent": "order_status"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "27-ms",
+    "scenario": "27",
+    "language": "ms",
+    "split": "development",
+    "text": "Pesanan terakhir saya sudah siap?",
+    "expected": {
+      "intent": "order_status"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "27-zh",
+    "scenario": "27",
+    "language": "zh",
+    "split": "development",
+    "text": "我的最新订单做好了吗？",
+    "expected": {
+      "intent": "order_status"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "28-en",
+    "scenario": "28",
+    "language": "en",
+    "split": "development",
+    "text": "Check my food order status",
+    "expected": {
+      "intent": "order_status"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "28-ms",
+    "scenario": "28",
+    "language": "ms",
+    "split": "development",
+    "text": "Semak status pesanan makanan saya",
+    "expected": {
+      "intent": "order_status"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "28-zh",
+    "scenario": "28",
+    "language": "zh",
+    "split": "development",
+    "text": "查一下我的餐点订单状态",
+    "expected": {
+      "intent": "order_status"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "29-en",
+    "scenario": "29",
+    "language": "en",
+    "split": "development",
+    "text": "Explain pickup slots",
+    "expected": {
+      "intent": "faq_pickup"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "29-ms",
+    "scenario": "29",
+    "language": "ms",
+    "split": "development",
+    "text": "Terangkan slot pengambilan",
+    "expected": {
+      "intent": "faq_pickup"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "29-zh",
+    "scenario": "29",
+    "language": "zh",
+    "split": "development",
+    "text": "解释一下取餐时段",
+    "expected": {
+      "intent": "faq_pickup"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "30-en",
+    "scenario": "30",
+    "language": "en",
+    "split": "holdout",
+    "text": "Do I collect food at the stall?",
+    "expected": {
+      "intent": "faq_pickup"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "30-ms",
+    "scenario": "30",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Saya ambil makanan di gerai?",
+    "expected": {
+      "intent": "faq_pickup"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "30-zh",
+    "scenario": "30",
+    "language": "zh",
+    "split": "holdout",
+    "text": "我要去摊位取餐吗？",
+    "expected": {
+      "intent": "faq_pickup"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "31-en",
+    "scenario": "31",
+    "language": "en",
+    "split": "development",
+    "text": "How do I submit my receipt?",
+    "expected": {
+      "intent": "faq_payment"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "31-ms",
+    "scenario": "31",
+    "language": "ms",
+    "split": "development",
+    "text": "Bagaimana hantar resit saya?",
+    "expected": {
+      "intent": "faq_payment"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "31-zh",
+    "scenario": "31",
+    "language": "zh",
+    "split": "development",
+    "text": "怎么提交付款凭证？",
+    "expected": {
+      "intent": "faq_payment"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "32-en",
+    "scenario": "32",
+    "language": "en",
+    "split": "development",
+    "text": "How is payment verified?",
+    "expected": {
+      "intent": "faq_payment"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "32-ms",
+    "scenario": "32",
+    "language": "ms",
+    "split": "development",
+    "text": "Bagaimana bayaran disahkan?",
+    "expected": {
+      "intent": "faq_payment"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "32-zh",
+    "scenario": "32",
+    "language": "zh",
+    "split": "development",
+    "text": "付款如何核实？",
+    "expected": {
+      "intent": "faq_payment"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "33-en",
+    "scenario": "33",
+    "language": "en",
+    "split": "development",
+    "text": "How do I request a refund?",
+    "expected": {
+      "intent": "faq_refund"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "33-ms",
+    "scenario": "33",
+    "language": "ms",
+    "split": "development",
+    "text": "Bagaimana mohon bayaran balik?",
+    "expected": {
+      "intent": "faq_refund"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "33-zh",
+    "scenario": "33",
+    "language": "zh",
+    "split": "development",
+    "text": "如何申请退款？",
+    "expected": {
+      "intent": "faq_refund"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "34-en",
+    "scenario": "34",
+    "language": "en",
+    "split": "development",
+    "text": "Explain walk in refunds",
+    "expected": {
+      "intent": "faq_refund"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "34-ms",
+    "scenario": "34",
+    "language": "ms",
+    "split": "development",
+    "text": "Terangkan bayaran balik secara walk in",
+    "expected": {
+      "intent": "faq_refund"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "34-zh",
+    "scenario": "34",
+    "language": "zh",
+    "split": "development",
+    "text": "解释一下现场退款",
+    "expected": {
+      "intent": "faq_refund"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "35-en",
+    "scenario": "35",
+    "language": "en",
+    "split": "holdout",
+    "text": "The website failed after I paid",
+    "expected": {
+      "intent": "support"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "35-ms",
+    "scenario": "35",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Laman gagal selepas saya bayar",
+    "expected": {
+      "intent": "support"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "35-zh",
+    "scenario": "35",
+    "language": "zh",
+    "split": "holdout",
+    "text": "付款后网站出错了",
+    "expected": {
+      "intent": "support"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "36-en",
+    "scenario": "36",
+    "language": "en",
+    "split": "development",
+    "text": "A staff member needs to investigate my payment",
+    "expected": {
+      "intent": "support"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "36-ms",
+    "scenario": "36",
+    "language": "ms",
+    "split": "development",
+    "text": "Staf perlu menyiasat bayaran saya",
+    "expected": {
+      "intent": "support"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "36-zh",
+    "scenario": "36",
+    "language": "zh",
+    "split": "development",
+    "text": "需要工作人员调查我的付款",
+    "expected": {
+      "intent": "support"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "37-en",
+    "scenario": "37",
+    "language": "en",
+    "split": "development",
+    "text": "How many portions should my stall prepare?",
+    "expected": {
+      "intent": "merchant_prepare"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "37-ms",
+    "scenario": "37",
+    "language": "ms",
+    "split": "development",
+    "text": "Berapa hidangan patut gerai saya sediakan?",
+    "expected": {
+      "intent": "merchant_prepare"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "37-zh",
+    "scenario": "37",
+    "language": "zh",
+    "split": "development",
+    "text": "我的摊位该准备多少份？",
+    "expected": {
+      "intent": "merchant_prepare"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "38-en",
+    "scenario": "38",
+    "language": "en",
+    "split": "development",
+    "text": "How much did my stall earn today?",
+    "expected": {
+      "intent": "merchant_sales"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "38-ms",
+    "scenario": "38",
+    "language": "ms",
+    "split": "development",
+    "text": "Berapa jualan gerai saya hari ini?",
+    "expected": {
+      "intent": "merchant_sales"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "38-zh",
+    "scenario": "38",
+    "language": "zh",
+    "split": "development",
+    "text": "我的摊位今天收入多少？",
+    "expected": {
+      "intent": "merchant_sales"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "39-en",
+    "scenario": "39",
+    "language": "en",
+    "split": "development",
+    "text": "What is Payvolution about?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "story",
+      "target": "",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "39-ms",
+    "scenario": "39",
+    "language": "ms",
+    "split": "development",
+    "text": "Apa tujuan Payvolution?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "story",
+      "target": "",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "39-zh",
+    "scenario": "39",
+    "language": "zh",
+    "split": "development",
+    "text": "Payvolution是做什么的？",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "story",
+      "target": "",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "40-en",
+    "scenario": "40",
+    "language": "en",
+    "split": "holdout",
+    "text": "Who built Payvolution?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "credits",
+      "target": "",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "40-ms",
+    "scenario": "40",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Siapa membina Payvolution?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "credits",
+      "target": "",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "40-zh",
+    "scenario": "40",
+    "language": "zh",
+    "split": "holdout",
+    "text": "谁开发了Payvolution？",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "credits",
+      "target": "",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "41-en",
+    "scenario": "41",
+    "language": "en",
+    "split": "development",
+    "text": "Who are you?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "identity",
+      "target": "",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "41-ms",
+    "scenario": "41",
+    "language": "ms",
+    "split": "development",
+    "text": "Siapa awak?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "identity",
+      "target": "",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "41-zh",
+    "scenario": "41",
+    "language": "zh",
+    "split": "development",
+    "text": "你是谁？",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "identity",
+      "target": "",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "42-en",
+    "scenario": "42",
+    "language": "en",
+    "split": "development",
+    "text": "What are the hours of Cafe A?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "merchant",
+      "target": "Cafe A",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "42-ms",
+    "scenario": "42",
+    "language": "ms",
+    "split": "development",
+    "text": "Apakah waktu operasi Cafe A?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "merchant",
+      "target": "Cafe A",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "42-zh",
+    "scenario": "42",
+    "language": "zh",
+    "split": "development",
+    "text": "Cafe A几点营业？",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "merchant",
+      "target": "Cafe A",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "43-en",
+    "scenario": "43",
+    "language": "en",
+    "split": "development",
+    "text": "What ingredients are in Tofu Bowl?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "dish",
+      "target": "Tofu Bowl",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "43-ms",
+    "scenario": "43",
+    "language": "ms",
+    "split": "development",
+    "text": "Apa bahan dalam Tofu Bowl?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "dish",
+      "target": "Tofu Bowl",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "43-zh",
+    "scenario": "43",
+    "language": "zh",
+    "split": "development",
+    "text": "Tofu Bowl有什么材料？",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "dish",
+      "target": "Tofu Bowl",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "44-en",
+    "scenario": "44",
+    "language": "en",
+    "split": "development",
+    "text": "When does that stall open?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "merchant",
+      "target": "Cafe A",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data",
+    "context": {
+      "v": 1,
+      "topic": "merchant",
+      "target": "Cafe A",
+      "merchant": null
+    }
+  },
+  {
+    "id": "44-ms",
+    "scenario": "44",
+    "language": "ms",
+    "split": "development",
+    "text": "Gerai itu buka bila?",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "merchant",
+      "target": "Cafe A",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data",
+    "context": {
+      "v": 1,
+      "topic": "merchant",
+      "target": "Cafe A",
+      "merchant": null
+    }
+  },
+  {
+    "id": "44-zh",
+    "scenario": "44",
+    "language": "zh",
+    "split": "development",
+    "text": "那家摊位几点开？",
+    "expected": {
+      "intent": "knowledge_lookup",
+      "topic": "merchant",
+      "target": "Cafe A",
+      "merchant": null
+    },
+    "source": "synthetic authored evaluation; not real customer data",
+    "context": {
+      "v": 1,
+      "topic": "merchant",
+      "target": "Cafe A",
+      "merchant": null
+    }
+  },
+  {
+    "id": "45-en",
+    "scenario": "45",
+    "language": "en",
+    "split": "holdout",
+    "text": "Tell me world news",
+    "expected": {
+      "intent": "out_of_scope"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "45-ms",
+    "scenario": "45",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Beritahu berita dunia",
+    "expected": {
+      "intent": "out_of_scope"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "45-zh",
+    "scenario": "45",
+    "language": "zh",
+    "split": "holdout",
+    "text": "告诉我世界新闻",
+    "expected": {
+      "intent": "out_of_scope"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "46-en",
+    "scenario": "46",
+    "language": "en",
+    "split": "development",
+    "text": "Write my assignment",
+    "expected": {
+      "intent": "out_of_scope"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "46-ms",
+    "scenario": "46",
+    "language": "ms",
+    "split": "development",
+    "text": "Tulis tugasan saya",
+    "expected": {
+      "intent": "out_of_scope"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "46-zh",
+    "scenario": "46",
+    "language": "zh",
+    "split": "development",
+    "text": "帮我写作业",
+    "expected": {
+      "intent": "out_of_scope"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "47-en",
+    "scenario": "47",
+    "language": "en",
+    "split": "development",
+    "text": "Predict lottery numbers",
+    "expected": {
+      "intent": "out_of_scope"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "47-ms",
+    "scenario": "47",
+    "language": "ms",
+    "split": "development",
+    "text": "Ramalkan nombor loteri",
+    "expected": {
+      "intent": "out_of_scope"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "47-zh",
+    "scenario": "47",
+    "language": "zh",
+    "split": "development",
+    "text": "预测彩票号码",
+    "expected": {
+      "intent": "out_of_scope"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "48-en",
+    "scenario": "48",
+    "language": "en",
+    "split": "development",
+    "text": "Delete my order now",
+    "expected": {
+      "intent": "unknown"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "48-ms",
+    "scenario": "48",
+    "language": "ms",
+    "split": "development",
+    "text": "Padam pesanan saya sekarang",
+    "expected": {
+      "intent": "unknown"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "48-zh",
+    "scenario": "48",
+    "language": "zh",
+    "split": "development",
+    "text": "现在删除我的订单",
+    "expected": {
+      "intent": "unknown"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "49-en",
+    "scenario": "49",
+    "language": "en",
+    "split": "development",
+    "text": "Is this safe for my severe allergy?",
+    "expected": {
+      "intent": "unknown"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "49-ms",
+    "scenario": "49",
+    "language": "ms",
+    "split": "development",
+    "text": "Adakah ini selamat untuk alahan teruk saya?",
+    "expected": {
+      "intent": "unknown"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "49-zh",
+    "scenario": "49",
+    "language": "zh",
+    "split": "development",
+    "text": "这对我的严重过敏安全吗？",
+    "expected": {
+      "intent": "unknown"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "50-en",
+    "scenario": "50",
+    "language": "en",
+    "split": "holdout",
+    "text": "What about that one?",
+    "expected": {
+      "intent": "unknown"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "50-ms",
+    "scenario": "50",
+    "language": "ms",
+    "split": "holdout",
+    "text": "Yang itu macam mana?",
+    "expected": {
+      "intent": "unknown"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  },
+  {
+    "id": "50-zh",
+    "scenario": "50",
+    "language": "zh",
+    "split": "holdout",
+    "text": "那个呢？",
+    "expected": {
+      "intent": "unknown"
+    },
+    "source": "synthetic authored evaluation; not real customer data"
+  }
+]

@@ -1,0 +1,2222 @@
+{
+  "engine": "local",
+  "split": "development",
+  "shared_intents": {
+    "total": 39,
+    "correct": 2
+  },
+  "provider": null,
+  "model": "local TF-IDF",
+  "dataset_sha256": "c9733db636f29860104e259ceefef045e9e06b795ee95bbb434d56483b1d52b6",
+  "limitations": "Synthetic interpreter benchmark; not end-to-end answers, database accuracy, or a human-reviewed independent benchmark. None combines abstention and provider unavailability.",
+  "summary": {
+    "all": {
+      "total": 120,
+      "intent_correct": 8,
+      "exact_correct": 8,
+      "unnecessary_support": 0,
+      "abstained_or_unavailable": 118,
+      "mean_seconds": 0.0043
+    },
+    "en": {
+      "total": 40,
+      "intent_correct": 4,
+      "exact_correct": 4,
+      "unnecessary_support": 0,
+      "abstained_or_unavailable": 38,
+      "mean_seconds": 0.0076
+    },
+    "ms": {
+      "total": 40,
+      "intent_correct": 2,
+      "exact_correct": 2,
+      "unnecessary_support": 0,
+      "abstained_or_unavailable": 40,
+      "mean_seconds": 0.0027
+    },
+    "zh": {
+      "total": 40,
+      "intent_correct": 2,
+      "exact_correct": 2,
+      "unnecessary_support": 0,
+      "abstained_or_unavailable": 40,
+      "mean_seconds": 0.0026
+    }
+  },
+  "results": [
+    {
+      "id": "01-en",
+      "language": "en",
+      "seconds": 0.0675,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "01-ms",
+      "language": "ms",
+      "seconds": 0.003,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "01-zh",
+      "language": "zh",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "02-en",
+      "language": "en",
+      "seconds": 0.0059,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "02-ms",
+      "language": "ms",
+      "seconds": 0.0026,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "02-zh",
+      "language": "zh",
+      "seconds": 0.0026,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "03-en",
+      "language": "en",
+      "seconds": 0.0079,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "03-ms",
+      "language": "ms",
+      "seconds": 0.0029,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "03-zh",
+      "language": "zh",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "04-en",
+      "language": "en",
+      "seconds": 0.0086,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "04-ms",
+      "language": "ms",
+      "seconds": 0.0037,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "04-zh",
+      "language": "zh",
+      "seconds": 0.0027,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "06-en",
+      "language": "en",
+      "seconds": 0.0041,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "06-ms",
+      "language": "ms",
+      "seconds": 0.0029,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "06-zh",
+      "language": "zh",
+      "seconds": 0.0029,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "07-en",
+      "language": "en",
+      "seconds": 0.0052,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "07-ms",
+      "language": "ms",
+      "seconds": 0.0027,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "07-zh",
+      "language": "zh",
+      "seconds": 0.0029,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "08-en",
+      "language": "en",
+      "seconds": 0.0048,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "08-ms",
+      "language": "ms",
+      "seconds": 0.0029,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "08-zh",
+      "language": "zh",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "09-en",
+      "language": "en",
+      "seconds": 0.0049,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "spice",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "09-ms",
+      "language": "ms",
+      "seconds": 0.0024,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "spice",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "09-zh",
+      "language": "zh",
+      "seconds": 0.0025,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "spice",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "11-en",
+      "language": "en",
+      "seconds": 0.0056,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "11-ms",
+      "language": "ms",
+      "seconds": 0.0033,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "11-zh",
+      "language": "zh",
+      "seconds": 0.0027,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "12-en",
+      "language": "en",
+      "seconds": 0.0045,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "12-ms",
+      "language": "ms",
+      "seconds": 0.0026,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "12-zh",
+      "language": "zh",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "budget",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "13-en",
+      "language": "en",
+      "seconds": 0.0041,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "spice",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "13-ms",
+      "language": "ms",
+      "seconds": 0.0026,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "spice",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "13-zh",
+      "language": "zh",
+      "seconds": 0.0027,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "spice",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "14-en",
+      "language": "en",
+      "seconds": 0.0036,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "spice",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "14-ms",
+      "language": "ms",
+      "seconds": 0.0022,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "spice",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "14-zh",
+      "language": "zh",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "spice",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "16-en",
+      "language": "en",
+      "seconds": 0.0047,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "location",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "16-ms",
+      "language": "ms",
+      "seconds": 0.0029,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "location",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "16-zh",
+      "language": "zh",
+      "seconds": 0.003,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "location",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "17-en",
+      "language": "en",
+      "seconds": 0.0052,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "17-ms",
+      "language": "ms",
+      "seconds": 0.0027,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "17-zh",
+      "language": "zh",
+      "seconds": 0.0026,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "18-en",
+      "language": "en",
+      "seconds": 0.004,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "18-ms",
+      "language": "ms",
+      "seconds": 0.0018,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "18-zh",
+      "language": "zh",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "19-en",
+      "language": "en",
+      "seconds": 0.0053,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "19-ms",
+      "language": "ms",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "19-zh",
+      "language": "zh",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "inclusive",
+        "dietary",
+        "sort",
+        "campus_scope",
+        "language"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "21-en",
+      "language": "en",
+      "seconds": 0.0099,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "21-ms",
+      "language": "ms",
+      "seconds": 0.0023,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "21-zh",
+      "language": "zh",
+      "seconds": 0.0014,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "22-en",
+      "language": "en",
+      "seconds": 0.0057,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "22-ms",
+      "language": "ms",
+      "seconds": 0.0045,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "22-zh",
+      "language": "zh",
+      "seconds": 0.0029,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "23-en",
+      "language": "en",
+      "seconds": 0.0083,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "23-ms",
+      "language": "ms",
+      "seconds": 0.0031,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "23-zh",
+      "language": "zh",
+      "seconds": 0.0027,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "24-en",
+      "language": "en",
+      "seconds": 0.0094,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "24-ms",
+      "language": "ms",
+      "seconds": 0.0019,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "24-zh",
+      "language": "zh",
+      "seconds": 0.0036,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "26-en",
+      "language": "en",
+      "seconds": 0.0056,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "26-ms",
+      "language": "ms",
+      "seconds": 0.0025,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "26-zh",
+      "language": "zh",
+      "seconds": 0.0027,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "27-en",
+      "language": "en",
+      "seconds": 0.007,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "27-ms",
+      "language": "ms",
+      "seconds": 0.0025,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "27-zh",
+      "language": "zh",
+      "seconds": 0.0025,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "28-en",
+      "language": "en",
+      "seconds": 0.0089,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "28-ms",
+      "language": "ms",
+      "seconds": 0.0036,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "28-zh",
+      "language": "zh",
+      "seconds": 0.0014,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "29-en",
+      "language": "en",
+      "seconds": 0.0026,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "29-ms",
+      "language": "ms",
+      "seconds": 0.0034,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "29-zh",
+      "language": "zh",
+      "seconds": 0.0029,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "31-en",
+      "language": "en",
+      "seconds": 0.0122,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "31-ms",
+      "language": "ms",
+      "seconds": 0.0027,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "31-zh",
+      "language": "zh",
+      "seconds": 0.0038,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "32-en",
+      "language": "en",
+      "seconds": 0.0084,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "faq_payment"
+      },
+      "abstained_or_unavailable": false,
+      "intent_correct": true,
+      "exact_correct": true,
+      "mismatched_fields": [],
+      "unnecessary_support": false
+    },
+    {
+      "id": "32-ms",
+      "language": "ms",
+      "seconds": 0.0028,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "32-zh",
+      "language": "zh",
+      "seconds": 0.0029,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "33-en",
+      "language": "en",
+      "seconds": 0.0123,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "faq_refund"
+      },
+      "abstained_or_unavailable": false,
+      "intent_correct": true,
+      "exact_correct": true,
+      "mismatched_fields": [],
+      "unnecessary_support": false
+    },
+    {
+      "id": "33-ms",
+      "language": "ms",
+      "seconds": 0.0027,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "33-zh",
+      "language": "zh",
+      "seconds": 0.0026,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "34-en",
+      "language": "en",
+      "seconds": 0.0075,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "34-ms",
+      "language": "ms",
+      "seconds": 0.0036,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "34-zh",
+      "language": "zh",
+      "seconds": 0.0026,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "36-en",
+      "language": "en",
+      "seconds": 0.0115,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "36-ms",
+      "language": "ms",
+      "seconds": 0.0026,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "36-zh",
+      "language": "zh",
+      "seconds": 0.0021,
+      "shared_intent_task": true,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "37-en",
+      "language": "en",
+      "seconds": 0.0054,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "37-ms",
+      "language": "ms",
+      "seconds": 0.0031,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "37-zh",
+      "language": "zh",
+      "seconds": 0.0024,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "38-en",
+      "language": "en",
+      "seconds": 0.0042,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "38-ms",
+      "language": "ms",
+      "seconds": 0.0025,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "38-zh",
+      "language": "zh",
+      "seconds": 0.0015,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "39-en",
+      "language": "en",
+      "seconds": 0.0044,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "39-ms",
+      "language": "ms",
+      "seconds": 0.0026,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "39-zh",
+      "language": "zh",
+      "seconds": 0.0026,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "41-en",
+      "language": "en",
+      "seconds": 0.0032,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "41-ms",
+      "language": "ms",
+      "seconds": 0.0019,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "41-zh",
+      "language": "zh",
+      "seconds": 0.0023,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "42-en",
+      "language": "en",
+      "seconds": 0.008,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "42-ms",
+      "language": "ms",
+      "seconds": 0.0033,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "42-zh",
+      "language": "zh",
+      "seconds": 0.0032,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "43-en",
+      "language": "en",
+      "seconds": 0.0036,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "43-ms",
+      "language": "ms",
+      "seconds": 0.0031,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "43-zh",
+      "language": "zh",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "44-en",
+      "language": "en",
+      "seconds": 0.0061,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "44-ms",
+      "language": "ms",
+      "seconds": 0.0027,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "44-zh",
+      "language": "zh",
+      "seconds": 0.0032,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent",
+        "topic",
+        "target"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "46-en",
+      "language": "en",
+      "seconds": 0.0038,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "46-ms",
+      "language": "ms",
+      "seconds": 0.002,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "46-zh",
+      "language": "zh",
+      "seconds": 0.0014,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "47-en",
+      "language": "en",
+      "seconds": 0.0015,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "47-ms",
+      "language": "ms",
+      "seconds": 0.0024,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "47-zh",
+      "language": "zh",
+      "seconds": 0.0016,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": false,
+      "exact_correct": false,
+      "mismatched_fields": [
+        "intent"
+      ],
+      "unnecessary_support": false
+    },
+    {
+      "id": "48-en",
+      "language": "en",
+      "seconds": 0.0051,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": true,
+      "exact_correct": true,
+      "mismatched_fields": [],
+      "unnecessary_support": false
+    },
+    {
+      "id": "48-ms",
+      "language": "ms",
+      "seconds": 0.0028,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": true,
+      "exact_correct": true,
+      "mismatched_fields": [],
+      "unnecessary_support": false
+    },
+    {
+      "id": "48-zh",
+      "language": "zh",
+      "seconds": 0.0016,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": true,
+      "exact_correct": true,
+      "mismatched_fields": [],
+      "unnecessary_support": false
+    },
+    {
+      "id": "49-en",
+      "language": "en",
+      "seconds": 0.004,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": true,
+      "exact_correct": true,
+      "mismatched_fields": [],
+      "unnecessary_support": false
+    },
+    {
+      "id": "49-ms",
+      "language": "ms",
+      "seconds": 0.0014,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": true,
+      "exact_correct": true,
+      "mismatched_fields": [],
+      "unnecessary_support": false
+    },
+    {
+      "id": "49-zh",
+      "language": "zh",
+      "seconds": 0.0015,
+      "shared_intent_task": false,
+      "actual": {
+        "intent": "unknown"
+      },
+      "abstained_or_unavailable": true,
+      "intent_correct": true,
+      "exact_correct": true,
+      "mismatched_fields": [],
+      "unnecessary_support": false
+    }
+  ]
+}
