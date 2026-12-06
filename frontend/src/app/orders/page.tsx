@@ -111,7 +111,7 @@ export default function OrdersPage() {
                 newlyReady.forEach((o) => {
                   new Notification("🍱 Order Ready for Pickup!", {
                     body: o.merchant_name ? `Your order from ${o.merchant_name} is ready.` : "Your order is ready for pickup.",
-                    icon: "/icons/icon-192x192.png",
+                    icon: "/icons/icon-192.png",
                   });
                 });
               }

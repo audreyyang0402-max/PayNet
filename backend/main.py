@@ -1727,7 +1727,8 @@ async def get_frequently_bought_together(item_id: UUID, limit: int = 4, db: Asyn
 
 
 @app.post("/assistant/ask")
-async def ask_assistant(payload: AssistantQuestion, db: AsyncSession = Depends(get_db),
+@limiter.limit("20/minute")
+async def ask_assistant(request: Request, payload: AssistantQuestion, db: AsyncSession = Depends(get_db),
                        current_user: User = Depends(get_current_user)):
     """Answer grounded questions and save unresolved chats to private support threads."""
     from assistant import answer
@@ -2737,7 +2738,9 @@ async def get_legacy_menu_image(item_id: UUID, db: AsyncSession = Depends(get_db
 
 
 @app.post("/orders")
+@limiter.limit("30/minute")
 async def create_order(
+    request: Request,
     order_data: OrderCreate, 
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)

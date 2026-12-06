@@ -162,7 +162,7 @@ export default function OrderReceiptPage() {
             if (typeof window !== "undefined" && Notification.permission === "granted") {
               new Notification("🍱 Order Ready for Pickup!", {
                 body: result.merchant_name ? `Your order from ${result.merchant_name} is ready.` : "Your order is ready for pickup.",
-                icon: "/icons/icon-192x192.png",
+                icon: "/icons/icon-192.png",
               });
             }
           }
