@@ -8,6 +8,7 @@ import { isAdminSessionLive, clearAdminSession } from "@/lib/admin-session";
 import { BACKEND_URL } from "@/lib/backend-url";
 
 const NAV_ITEMS = [
+  { href: "/admin", label: "Overview", icon: "🏠", description: "What needs attention now" },
   { href: "/admin/users", label: "Users", icon: "👥", description: "Manage all platform accounts" },
   { href: "/admin/merchants", label: "Vendors", icon: "🏪", description: "Stalls, menus, slots & QR" },
   { href: "/admin/transactions", label: "Transactions", icon: "💳", description: "Site-wide orders & payments" },
@@ -119,8 +120,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
             {/* Nav links */}
             <nav className="flex items-center gap-1">
-              {(showActivityTab ? [NAV_ITEMS[0], ACTIVITY_NAV_ITEM, ...NAV_ITEMS.slice(1)] : NAV_ITEMS).map((item) => {
-                const active = pathname.startsWith(item.href);
+              {(showActivityTab ? [NAV_ITEMS[0], NAV_ITEMS[1], ACTIVITY_NAV_ITEM, ...NAV_ITEMS.slice(2)] : NAV_ITEMS).map((item) => {
+                const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
                 return (
                   <Link
                     key={item.href}

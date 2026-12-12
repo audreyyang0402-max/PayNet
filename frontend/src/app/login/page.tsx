@@ -71,7 +71,7 @@ export default function LoginPage() {
       // Everyone logs in here — system routes them to the right dashboard
       if (data.role === "admin") {
         markAdminSessionStart();
-        router.push("/admin/users");
+        router.push("/admin");
       } else if (data.role === "merchant") {
         router.push("/vendor/dashboard");
       } else {

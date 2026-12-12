@@ -1291,6 +1291,38 @@ async def get_admin_analytics(days: int = Query(default=30, ge=7, le=90), db: As
     return await build_order_analytics(db, days)
 
 
+@app.get("/admin/summary")
+async def get_admin_summary(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Small at-a-glance counts for the admin landing page."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin privileges required.")
+    today_my = func.date(func.timezone("Asia/Kuala_Lumpur", func.now()))
+    order_day = func.date(func.timezone("Asia/Kuala_Lumpur", Order.created_at))
+    orders_today = (await db.execute(
+        select(func.count(Order.id)).where(order_day == today_my, Order.status != "draft")
+    )).scalar_one()
+    live_orders = (await db.execute(
+        select(func.count(Order.id)).where(Order.status.in_(["pending_verification", "pending", "preparing", "ready"]))
+    )).scalar_one()
+    refunds_needing_action = (await db.execute(
+        select(func.count(RefundRequest.id)).where(
+            RefundRequest.status.in_(["pending_admin_approval", "customer_confirmed", "disputed"]))
+    )).scalar_one()
+    active_vendors = (await db.execute(
+        select(func.count(Merchant.id)).where(Merchant.is_active == True, Merchant.is_deleted == False)  # noqa: E712
+    )).scalar_one()
+    customers = (await db.execute(
+        select(func.count(User.id)).where(User.role == "customer", User.is_deleted.is_(False))
+    )).scalar_one()
+    return {
+        "orders_today": orders_today,
+        "live_orders": live_orders,
+        "refunds_needing_action": refunds_needing_action,
+        "active_vendors": active_vendors,
+        "customers": customers,
+    }
+
+
 @app.get("/admin/sdg")
 async def get_admin_sdg(days: int = Query(default=30, ge=7, le=365), db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     """SDG-11 impact summary built from the per-order SDGMetric rows written on completion."""
