@@ -1291,6 +1291,44 @@ async def get_admin_analytics(days: int = Query(default=30, ge=7, le=90), db: As
     return await build_order_analytics(db, days)
 
 
+@app.get("/admin/sdg")
+async def get_admin_sdg(days: int = Query(default=30, ge=7, le=365), db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """SDG-11 impact summary built from the per-order SDGMetric rows written on completion."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin privileges required.")
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    day = func.date(func.timezone("Asia/Kuala_Lumpur", SDGMetric.recorded_at))
+    rows = (await db.execute(
+        select(day, SDGMetric.metric_type, func.sum(SDGMetric.value))
+        .where(SDGMetric.recorded_at >= since)
+        .group_by(day, SDGMetric.metric_type)
+        .order_by(day)
+    )).all()
+    totals = {"portions_sold": 0.0, "order_value": 0.0, "surplus_uptake": 0.0}
+    daily: dict[str, dict] = {}
+    for d, metric_type, value in rows:
+        if metric_type not in totals:
+            continue
+        amount = float(value or 0)
+        totals[metric_type] += amount
+        entry = daily.setdefault(d.isoformat(), {"date": d.isoformat(), "portions_sold": 0.0, "order_value": 0.0, "surplus_uptake": 0.0})
+        entry[metric_type] += amount
+    # One portions_sold row is written per completed order, so this is the order count.
+    completed_orders = (await db.execute(
+        select(func.count(SDGMetric.id)).where(SDGMetric.recorded_at >= since, SDGMetric.metric_type == "portions_sold")
+    )).scalar_one()
+    surplus_orders = int(totals["surplus_uptake"])
+    return {
+        "days": days,
+        "completed_orders": completed_orders,
+        "portions_sold": int(totals["portions_sold"]),
+        "order_value": round(totals["order_value"], 2),
+        "surplus_orders": surplus_orders,
+        "surplus_share_pct": round(100 * surplus_orders / completed_orders, 1) if completed_orders else 0.0,
+        "daily": list(daily.values()),
+    }
+
+
 @app.get("/admin/food-planning/dataset.csv")
 async def export_food_planning_dataset(days: int = Query(default=90, ge=7, le=180),
                                        db: AsyncSession = Depends(get_db),

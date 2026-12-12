@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: "/admin/refunds", label: "Refunds", icon: "↩️", description: "Refund evidence & disputes" },
   { href: "/admin/events", label: "Events", icon: "🎉", description: "Campus events & announcements" },
   { href: "/admin/analytics", label: "Analytics", icon: "📊", description: "Orders & revenue insights" },
+  { href: "/admin/sdg", label: "Impact", icon: "🌱", description: "SDG 11 food access & surplus impact" },
   { href: "/admin/conversations", label: "Messages", icon: "💬", description: "Customer, stall & support conversations" },
 ];
 
