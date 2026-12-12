@@ -4,6 +4,7 @@ import { BACKEND_URL } from "@/lib/backend-url";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { downloadCsv } from "@/lib/csv";
 
 interface UserProfile {
   id: string;
@@ -145,6 +146,22 @@ export default function AdminUsersPage() {
     return matchRole && matchSearch;
   });
 
+  const exportCsv = () => {
+    const stamp = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
+    downloadCsv(
+      `users-${filterRole}-${stamp}.csv`,
+      ["Name", "Email", "Phone", "Role", "Joined (MYT)", "Deleted"],
+      filteredUsers.map((u) => [
+        u.name,
+        u.email,
+        u.phone_number || "",
+        u.role,
+        u.created_at ? new Date(u.created_at).toLocaleDateString("en-GB", { timeZone: "Asia/Kuala_Lumpur" }) : "",
+        u.is_deleted ? "yes" : "no",
+      ])
+    );
+  };
+
   if (loading)
     return (
       <div className="min-h-screen flex items-center justify-center text-gray-500">
@@ -175,14 +192,25 @@ export default function AdminUsersPage() {
               Registered Accounts ({filteredUsers.length}/{users.length})
             </h2>
 
-            {/* Search */}
-            <input
-              type="search"
-              placeholder="Search name or email…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="border border-gray-300 rounded-xl px-3 py-1.5 text-sm w-full sm:w-60 focus:outline-none focus:ring-2 focus:ring-orange-400"
-            />
+            {/* Search + export */}
+            <div className="flex w-full sm:w-auto items-center gap-2">
+              <input
+                type="search"
+                placeholder="Search name or email…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="border border-gray-300 rounded-xl px-3 py-1.5 text-sm w-full sm:w-60 focus:outline-none focus:ring-2 focus:ring-orange-400"
+              />
+              <button
+                type="button"
+                onClick={exportCsv}
+                disabled={filteredUsers.length === 0}
+                title="Download the accounts currently shown as a CSV file"
+                className="shrink-0 rounded-xl border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-700 hover:bg-orange-100 disabled:opacity-50"
+              >
+                Export CSV
+              </button>
+            </div>
           </div>
 
           {/* Role Filter Tabs */}

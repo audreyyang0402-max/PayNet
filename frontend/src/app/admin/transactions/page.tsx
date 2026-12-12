@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BACKEND_URL } from "@/lib/backend-url";
+import { downloadCsv } from "@/lib/csv";
 
 interface TxOrder {
   id: string;
@@ -126,6 +127,23 @@ export default function AdminTransactions() {
     [filtered]
   );
 
+  const exportCsv = () => {
+    const stamp = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
+    downloadCsv(
+      `transactions-${stamp}.csv`,
+      ["Order", "Customer", "Vendor", "Status", "Total (RM)", "Items", "Placed at (MYT)"],
+      filtered.map((o) => [
+        o.order_number || `#${o.id.slice(0, 8).toUpperCase()}`,
+        o.customer_name,
+        o.merchant_name,
+        STATUS_LABELS[o.status] ?? o.status,
+        Number(o.total_price).toFixed(2),
+        o.items.map((i) => `${i.quantity} x ${i.name}`).join("; "),
+        new Date(o.created_at).toLocaleString("en-GB", { timeZone: "Asia/Kuala_Lumpur" }),
+      ])
+    );
+  };
+
   if (loading) return (
     <div className="flex min-h-screen items-center justify-center bg-stone-50">
       <div className="h-7 w-7 animate-spin rounded-full border-4 border-orange-200 border-t-orange-500" />
@@ -157,6 +175,15 @@ export default function AdminTransactions() {
               >
                 <span className={refreshing ? "inline-block animate-spin" : "inline-block"}>⟳</span>
                 {refreshing ? "Refreshing…" : "Refresh"}
+              </button>
+              <button
+                type="button"
+                onClick={exportCsv}
+                disabled={filtered.length === 0}
+                title="Download the orders currently shown as a CSV file"
+                className="rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-700 hover:bg-orange-100 disabled:opacity-50"
+              >
+                Export CSV
               </button>
             </div>
             <p className="text-xs text-stone-500">
