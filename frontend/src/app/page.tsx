@@ -409,14 +409,24 @@ export default function Home() {
     let pending: { merchant_id: string; items: { menu_item_id: string; quantity: number; special_instructions: string }[] } | null = null;
     try {
       const raw = sessionStorage.getItem("reorder");
-      if (raw) { pending = JSON.parse(raw); sessionStorage.removeItem("reorder"); }
+      // Only read here. The entry is removed once it has actually been applied, because this
+      // effect first runs before any menu has loaded and must not throw the data away.
+      if (raw) pending = JSON.parse(raw);
     } catch { return; }
     if (!pending || !pending.items.length) return;
     const { merchant_id, items: reorderLines } = pending;
     // Wait until this merchant's menu has finished loading.
+    // The stall may have been removed or deactivated since the original order.
+    if (merchants.length > 0 && !merchants.some((m) => m.id === merchant_id)) {
+      reorderApplied.current = true;
+      try { sessionStorage.removeItem("reorder"); } catch { /* ignore */ }
+      setToastMessage("That stall isn't available right now.");
+      return;
+    }
     const menuStatus = menuStatusByMerchant[merchant_id];
     if (!menuStatus || menuStatus === "loading") return;
     reorderApplied.current = true;
+    try { sessionStorage.removeItem("reorder"); } catch { /* ignore */ }
     const menuItems = menuItemsByMerchant[merchant_id] ?? [];
     let added = 0;
     for (const line of reorderLines) {
@@ -435,7 +445,7 @@ export default function Home() {
     }
   // addToCart reads state at call time; reorderApplied.current ensures we fire only once.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [menuStatusByMerchant, menuItemsByMerchant]);
+  }, [merchants, menuStatusByMerchant, menuItemsByMerchant]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const filteredMerchants = useMemo(() => {
